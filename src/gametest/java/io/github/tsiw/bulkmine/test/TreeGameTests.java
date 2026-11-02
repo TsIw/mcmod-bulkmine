@@ -508,6 +508,104 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
+	// ----------------------------------------------------------- split stems
+
+	/** A stem from 1 to 3 and from 6 to 8, with {@code gap} at 4 and 5. */
+	private static void splitStem(final GameTestHelper helper, final Block stem, final Block gap) {
+		for (int y = 1; y <= 8; y++) {
+			helper.setBlock(new BlockPos(2, y, 2), y == 4 || y == 5 ? gap : stem);
+		}
+	}
+
+	@GameTest(structure = EMPTY)
+	public void aStemSplitByItsOwnCanopyIsFelledWhole(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		// So the wart in between is not cleared as canopy and the trunk has to
+		// be followed through it.
+		config().breakLeaves = false;
+		splitStem(helper, Blocks.WARPED_STEM, Blocks.WARPED_WART_BLOCK);
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		for (int y = 6; y <= 8; y++) {
+			helper.assertBlockNotPresent(Blocks.WARPED_STEM, new BlockPos(2, y, 2));
+		}
+		helper.assertBlockPresent(Blocks.WARPED_WART_BLOCK, new BlockPos(2, 4, 2));
+		helper.succeed();
+	}
+
+	@GameTest(structure = EMPTY)
+	public void aStemSplitByAnotherKindsCanopyKeepsItsTop(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		config().breakLeaves = false;
+		splitStem(helper, Blocks.WARPED_STEM, Blocks.NETHER_WART_BLOCK);
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		helper.assertBlockPresent(Blocks.WARPED_STEM, new BlockPos(2, 6, 2));
+		helper.succeed();
+	}
+
+	@GameTest(structure = EMPTY)
+	public void aStemSplitByNetherrackKeepsItsTop(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		splitStem(helper, Blocks.WARPED_STEM, Blocks.NETHERRACK);
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		helper.assertBlockPresent(Blocks.WARPED_STEM, new BlockPos(2, 6, 2));
+		helper.succeed();
+	}
+
+	@GameTest(structure = EMPTY)
+	public void placedLeavesNeverJoinTwoTrunks(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		config().breakLeaves = false;
+		for (int y = 1; y <= 8; y++) {
+			helper.setBlock(new BlockPos(2, y, 2), y == 4 || y == 5 ? placed(Blocks.OAK_LEAVES) : Blocks.OAK_LOG.defaultBlockState());
+		}
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(2, 6, 2));
+		helper.succeed();
+	}
+
+	@GameTest(structure = EMPTY)
+	public void aCanopyRunLongerThanACapsWallIsNotCrossed(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		config().breakLeaves = false;
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.WARPED_STEM);
+		for (int y = 2; y <= 18; y++) {
+			helper.setBlock(new BlockPos(2, y, 2), Blocks.WARPED_WART_BLOCK);
+		}
+		helper.setBlock(new BlockPos(2, 19, 2), Blocks.WARPED_STEM);
+		helper.setBlock(new BlockPos(2, 20, 2), Blocks.WARPED_STEM);
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		helper.assertBlockPresent(Blocks.WARPED_STEM, new BlockPos(2, 19, 2));
+		helper.succeed();
+	}
+
+	@GameTest(structure = EMPTY)
+	public void aSplitStemBelowTheCutStaysUnlessTreeBelow(final GameTestHelper helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		config().breakLeaves = false;
+		splitStem(helper, Blocks.WARPED_STEM, Blocks.WARPED_WART_BLOCK);
+		mine(helper, player, new BlockPos(2, 7, 2));
+		helper.assertBlockPresent(Blocks.WARPED_STEM, new BlockPos(2, 3, 2));
+		helper.assertBlockNotPresent(Blocks.WARPED_STEM, new BlockPos(2, 8, 2));
+
+		splitStem(helper, Blocks.WARPED_STEM, Blocks.WARPED_WART_BLOCK);
+		PlayerSettings.setTreeBelow(player, true);
+		mine(helper, player, new BlockPos(2, 7, 2));
+		for (int y = 1; y <= 3; y++) {
+			helper.assertBlockNotPresent(Blocks.WARPED_STEM, new BlockPos(2, y, 2));
+		}
+		helper.succeed();
+	}
+
 	// ----------------------------------------------------------- migration
 
 	@GameTest(structure = EMPTY)
@@ -711,6 +809,31 @@ public class TreeGameTests {
 
 		assertNoneLeft(helper, level, base, state -> state.is(Blocks.SPRUCE_LOG),
 				"logs of a " + height + "-high trunk cut at " + (height / 2));
+		helper.succeed();
+	}
+
+	/**
+	 * A forest from the survey where, before canopy gaps were crossed, two
+	 * fungi kept the top of their stem: each had grown through a
+	 * neighbour's cap. Every fungus in it is cut at its base in turn.
+	 */
+	@GameTest(structure = EMPTY, maxTicks = 400)
+	public void aGrownFungusForestLeavesNoSplitStems(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		List<String> failures = new ArrayList<>();
+		for (ResourceKey<ConfiguredFeature<?, ?>> key : List.of(TreeFeatures.WARPED_FUNGUS, TreeFeatures.CRIMSON_FUNGUS)) {
+			ConfiguredFeature<?, ?> feature = TreeSurvey.feature(level, key);
+			Block nylium = TreeSurvey.soilFor(key, feature);
+			TreeSurvey.Tally tally = new TreeSurvey.Tally(key.identifier().getPath(), true);
+			for (int target = 0; target < 8; target++) {
+				TreeSurvey.forestTrial(level, player, TreeSurvey.site(3), feature, nylium, false, 2, target, tally);
+			}
+			if (tally.trees < 6 || tally.logs > 0) {
+				failures.add(tally.line());
+			}
+		}
+		helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
 		helper.succeed();
 	}
 

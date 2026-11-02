@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +32,15 @@ public final class TreeFeller {
 	public static final int NO_FLOOR = Integer.MIN_VALUE;
 
 	/**
+	 * How much of the tree's own canopy a trunk is followed through, straight
+	 * up or down. A huge fungus growing into a neighbour's cap does not
+	 * replace the wart in its way; it skips it and carries on above, so its
+	 * stem comes out in pieces with wart between them. The longest such run
+	 * is a cap's wall, at most 14 high.
+	 */
+	static final int MAX_CANOPY_GAP = 16;
+
+	/**
 	 * Whether a player placed this leaf. Only leaves can tell: the game marks
 	 * the ones a player puts down so they never decay, and grown ones are not
 	 * marked. Anything without that mark -- logs, roots, mushroom caps --
@@ -47,6 +57,10 @@ public final class TreeFeller {
 	 * <p>The radius is horizontal only. Height is bounded by {@code maxLogs}
 	 * already, and counting it as well cut the top off giant spruce and jungle
 	 * trees, which grow to around 30 blocks.
+	 *
+	 * <p>A trunk also carries on through the group's grown canopy, straight
+	 * up or down, when there is more of it on the far side: see
+	 * {@link #MAX_CANOPY_GAP}. Placed leaves never join two logs.
 	 *
 	 * @param start        where the search begins, and the centre of the radius
 	 * @param includeStart false when the game has already broken {@code start}
@@ -83,9 +97,43 @@ public final class TreeFeller {
 				}
 				queue.add(neighbour);
 			}
+
+			for (Direction direction : VERTICAL) {
+				if (found.size() >= maxLogs) {
+					break;
+				}
+				BlockPos across = acrossCanopy(level, current, direction, group, floorY);
+				if (across != null && seen.add(across)) {
+					found.add(across);
+					queue.add(across);
+				}
+			}
 		}
 
 		return found;
+	}
+
+	private static final Direction[] VERTICAL = {Direction.UP, Direction.DOWN};
+
+	/**
+	 * The group's log on the far side of a straight run of its grown canopy
+	 * from {@code log}, or null when the run is empty, too long, dips below
+	 * the floor or ends in anything else.
+	 */
+	private static BlockPos acrossCanopy(
+			final Level level, final BlockPos log, final Direction direction, final TreeGroup group, final int floorY) {
+		BlockPos pos = log.relative(direction);
+		for (int run = 0; run <= MAX_CANOPY_GAP && pos.getY() >= floorY; run++) {
+			BlockState state = level.getBlockState(pos);
+			if (run > 0 && group.isLog(state)) {
+				return pos;
+			}
+			if (!group.isLeaf(state) || isPlaced(state)) {
+				return null;
+			}
+			pos = pos.relative(direction);
+		}
+		return null;
 	}
 
 	/**

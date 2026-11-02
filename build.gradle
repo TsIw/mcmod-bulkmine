@@ -44,6 +44,20 @@ loom {
 			vmArg "-Dfabric-api.gametest"
 			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/junit.xml"
 		}
+
+		// Measures how much of a grown tree a swing leaves, over many seeds:
+		// gradlew runSurvey [-PsurveySeeds=100] [-PsurveyForests=25].
+		// Writes run/bulkmine-survey/*.txt. Too slow for every test run.
+		survey {
+			server()
+			name = "Tree Survey"
+			source sourceSets.gametest
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dbulkmine.survey=true"
+			vmArg "-Dbulkmine.survey.seeds=${project.findProperty('surveySeeds') ?: 100}"
+			vmArg "-Dbulkmine.survey.forests=${project.findProperty('surveyForests') ?: 25}"
+			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/survey-junit.xml"
+		}
 	}
 }
 

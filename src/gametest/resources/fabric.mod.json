@@ -12,7 +12,8 @@
 		],
 		"fabric-gametest": [
 			"io.github.tsiw.bulkmine.test.BulkMineGameTests",
-			"io.github.tsiw.bulkmine.test.TreeGameTests"
+			"io.github.tsiw.bulkmine.test.TreeGameTests",
+			"io.github.tsiw.bulkmine.test.TreeSurvey"
 		]
 	},
 	"depends": {
