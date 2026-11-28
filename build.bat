@@ -2,13 +2,18 @@
 setlocal
 
 rem ---------------------------------------------------------------------
-rem  Builds BulkMine and puts the finished jar in dist\.
+rem  Builds BulkMine for every Minecraft version and loader and puts the
+rem  jars in dist\<version>\.
 rem
-rem    build.bat              run the game tests, then build
+rem    build.bat              run the game tests of every build, then build
 rem    build.bat --no-tests   build only
 rem
-rem  The version comes from mod_version in gradle.properties, so there is
-rem  only ever one place to change it.
+rem  The client smoke tests open Minecraft windows, so they are not part of
+rem  this; run them with: bash tools/testall.sh --client
+rem
+rem  The version comes from [mod] version in stonecutter.properties.toml, so
+rem  there is only ever one place to change it. Needs Git for Windows' bash,
+rem  which runs the scripts in tools\.
 rem ---------------------------------------------------------------------
 
 cd /d "%~dp0"
@@ -17,55 +22,26 @@ set "RUN_TESTS=1"
 if /i "%~1"=="--no-tests" set "RUN_TESTS=0"
 if /i "%~1"=="-n" set "RUN_TESTS=0"
 
-set "MOD_VERSION="
-for /f "usebackq tokens=1,* delims==" %%a in ("gradle.properties") do (
-	if "%%a"=="mod_version" set "MOD_VERSION=%%b"
-)
-if not defined MOD_VERSION (
-	echo [build] mod_version is missing from gradle.properties.
-	exit /b 1
-)
-
-set "JAR=build\libs\bulkmine-%MOD_VERSION%.jar"
-set "OUT=dist\bulkmine-%MOD_VERSION%.jar"
-
-echo [build] BulkMine %MOD_VERSION%
+set "BASH=bash"
+if exist "%ProgramFiles%\Git\bin\bash.exe" set "BASH=%ProgramFiles%\Git\bin\bash.exe"
 
 if "%RUN_TESTS%"=="1" (
-	echo [build] running game tests...
-	call "%~dp0gradlew.bat" runGametest
+	echo [build] running the game tests of every build...
+	"%BASH%" tools/testall.sh
 	rem Tests gate the build on purpose: a jar that fails them should never
 	rem reach dist\, because that is the folder people hand around.
 	if errorlevel 1 (
 		echo.
 		echo [build] game tests FAILED -- dist\ was left untouched.
+		echo [build] see build\testall\summary.txt
 		exit /b 1
 	)
 )
 
-echo [build] compiling...
-call "%~dp0gradlew.bat" build
+"%BASH%" tools/buildall.sh
 if errorlevel 1 (
 	echo.
-	echo [build] gradle build FAILED.
+	echo [build] build FAILED -- see build\testall\buildall.log
 	exit /b 1
 )
-
-if not exist "%JAR%" (
-	echo.
-	echo [build] expected "%JAR%" but it is not there.
-	echo [build] check that mod_version matches what gradle produced.
-	exit /b 1
-)
-
-if not exist "dist" mkdir "dist"
-copy /y "%JAR%" "%OUT%" >nul
-if errorlevel 1 (
-	echo.
-	echo [build] could not write "%OUT%".
-	exit /b 1
-)
-
-echo.
-echo [build] done -- %OUT%
 exit /b 0

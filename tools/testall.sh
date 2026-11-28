@@ -73,6 +73,7 @@ for node in "${nodes[@]}"; do
 		*) tasks+=(":$node:runGametest") ;;
 	esac
 done
+failed=0
 log="build/testall/server.log"
 timeout 10800 ./gradlew "${tasks[@]}" --parallel --max-workers="${SERVERS:-10}" --continue --console=plain > "$log" 2>&1
 code=$?
@@ -82,11 +83,16 @@ for node in "${nodes[@]}"; do
 		tests=$(grep -o 'tests="[0-9]*"' "$report" | head -1 | tr -dc 0-9)
 		failures=$(grep -o 'failures="[0-9]*"' "$report" | head -1 | tr -dc 0-9)
 		line="$node: $((tests - failures))/$tests passed"
+		[ "$failures" = 0 ] || failed=1
 	else
 		line="$node: NO REPORT (gradle exit $code) -- see $log"
+		failed=1
 	fi
 	echo "$line"
 	summary+=("$line")
 done
 
 printf '%s\n' "${summary[@]}" > build/testall/summary.txt
+# Non-zero when any build failed a test or reported nothing, so build.bat
+# can refuse to build.
+exit $failed
