@@ -32,6 +32,8 @@ stonecutter {
 		// and 1.20.6 replaced it within days.
 		// NeoForge 1.20.2 and 1.20.3 were never published with the files
 		// ModDevGradle builds against either; NeoForge's own 1.20.4 replaced them.
+		target("1.20", "fabric")
+		target("1.20.1", "fabric")
 		target("1.20.2", "fabric")
 		target("1.20.3", "fabric")
 		target("1.20.4", "fabric", "neoforge")

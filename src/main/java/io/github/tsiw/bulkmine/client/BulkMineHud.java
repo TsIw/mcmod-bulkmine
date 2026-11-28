@@ -103,7 +103,11 @@ public final class BulkMineHud {
 			return;
 		}
 		// F1 and the F3 debug screen both mean "get out of the way".
-		if (guiHidden(minecraft) || minecraft.getDebugOverlay().showDebugScreen()) {
+		//? if >=1.20.2 {
+		boolean debugScreen = minecraft.getDebugOverlay().showDebugScreen();
+		//?} else
+		/*boolean debugScreen = minecraft.options.renderDebug;*/
+		if (guiHidden(minecraft) || debugScreen) {
 			return;
 		}
 
