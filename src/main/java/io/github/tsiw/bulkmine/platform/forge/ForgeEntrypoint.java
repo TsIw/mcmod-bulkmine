@@ -19,7 +19,14 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
  */
 @Mod(BulkMine.MOD_ID)
 public class ForgeEntrypoint {
+	// Forge hands the loading context to the constructor from 1.21.1; before,
+	// the constructor takes nothing and asks for it.
+	//? if >=1.21.1 {
 	public ForgeEntrypoint(final FMLJavaModLoadingContext context) {
+	//?} else {
+	/*public ForgeEntrypoint() {
+		FMLJavaModLoadingContext context = FMLJavaModLoadingContext.get();
+	*///?}
 		Platform.install(new ForgePlatform());
 		BulkMine.init();
 		ForgeNetwork.init();
@@ -45,6 +52,9 @@ public class ForgeEntrypoint {
 				BulkMine.registerCommands(event.getDispatcher(), event.getBuildContext()));
 		//?} else {
 		/*MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> BulkMine.onServerStarting(event.getServer()));
+		// Forge 1.21's game test server never fires the one above.
+		MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartingEvent event) ->
+				BulkMine.onServerStarting(event.getServer()));
 		MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> BulkMine.onServerStopped(event.getServer()));
 		MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
 			if (event.getEntity() instanceof ServerPlayer player) {

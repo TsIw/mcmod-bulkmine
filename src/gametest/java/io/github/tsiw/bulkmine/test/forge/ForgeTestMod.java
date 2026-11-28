@@ -30,7 +30,14 @@ public class ForgeTestMod {
 	}
 	//?}
 
+	// Forge hands the loading context to the constructor from 1.21.1; before,
+	// the constructor takes nothing and asks for it.
+	//? if >=1.21.1 {
 	public ForgeTestMod(final FMLJavaModLoadingContext context) {
+	//?} else {
+	/*public ForgeTestMod() {
+		FMLJavaModLoadingContext context = FMLJavaModLoadingContext.get();
+	*///?}
 		//? if >=1.21.6 {
 		FUNCTIONS.register(context.getModBusGroup());
 		//?} else if >=1.21.5 {

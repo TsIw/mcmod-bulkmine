@@ -30,7 +30,10 @@ public final class GrownTree {
 
 	private GrownTree(final ResourceKey<?> key, final ServerLevel level) {
 		this.path = key.identifier().getPath();
+		//? if >=1.21.2 {
 		this.feature = level.registryAccess().lookupOrThrow(REGISTRY).getValueOrThrow(cast(key));
+		//?} else
+		/*this.feature = level.registryAccess().lookupOrThrow(REGISTRY).getOrThrow(cast(key)).value();*/
 	}
 
 	//? if >=26.3 {

@@ -40,7 +40,15 @@ public final class BulkMine {
 	 * registries to be populated. Doing it at mod init would race other mods'
 	 * initialisers, which silently dropped their tools on every restart.
 	 */
+	/**
+	 * Once per server start. A loader may report the start more than once
+	 * (Forge before 1.21.6 is hooked at two points, since its game test
+	 * server skips the first), so a second call does nothing.
+	 */
 	public static void onServerStarting(final MinecraftServer server) {
+		if (PlayerSettings.isOpen()) {
+			return;
+		}
 		ToolRegistry.reload(ConfigManager.get());
 		BlockWhitelist.reload(ConfigManager.get());
 		PlayerSettings.open(server);

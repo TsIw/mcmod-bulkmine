@@ -19,10 +19,13 @@ version = "${prop("mod.version")}+forge-$minecraftVersion"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 
-// Forge 1.21.6 and 1.21.7 have no event for drawing on the HUD, so those two
-// draw the status line from a mixin into the game's own HUD rendering. Their
-// game test server is also an ordinary server (see the gameTestServer run).
-val hudMixin = stonecutter.eval(minecraftVersion, ">=1.21.6 <1.21.8")
+// Forge 1.21, 1.21.6 and 1.21.7 have no event for drawing on the HUD, so
+// those draw the status line from a mixin into the game's own HUD rendering.
+val hudMixin = stonecutter.eval(minecraftVersion, ">=1.21.6 <1.21.8") ||
+		stonecutter.eval(minecraftVersion, ">=1.21 <1.21.1")
+// The game test server of Forge 1.21.6 and 1.21.7 is an ordinary server that
+// never runs a test (see the gameTestServer run).
+val testsByCommand = stonecutter.eval(minecraftVersion, ">=1.21.6 <1.21.8")
 
 // Only this loader's half of src/main/java/.../platform is compiled.
 sourceSets.main {
@@ -67,11 +70,20 @@ minecraft {
 			systemProperty("bulkmine.test.report", "${layout.buildDirectory.get().asFile}/bulkmine-tests.xml")
 			// Forge 1.21.6 and 1.21.7 start an ordinary server here, which
 			// never runs a test: the test mod starts it by command instead.
-			if (hudMixin) {
+			if (testsByCommand) {
 				systemProperty("bulkmine.test.byCommand", "true")
 				args("--nogui")
 			}
 		}
+	}
+}
+
+// Forge 1.21's libraries resolve jopt-simple to 6.0-alpha-3, whose module
+// name modlauncher does not find, so the development runs fail to start.
+// 1.21.1 and the game itself use 5.0.4.
+if (stonecutter.eval(minecraftVersion, ">=1.21 <1.21.1")) {
+	configurations.configureEach {
+		resolutionStrategy.force("net.sf.jopt-simple:jopt-simple:5.0.4")
 	}
 }
 

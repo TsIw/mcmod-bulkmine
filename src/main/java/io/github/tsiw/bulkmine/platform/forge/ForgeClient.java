@@ -7,7 +7,7 @@ import io.github.tsiw.bulkmine.client.ClientKeys;
 import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
-//? if <1.21.6 || >=1.21.8 {
+//? if >=1.21.1 <1.21.6 || >=1.21.8 {
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 //?}
 import net.minecraftforge.common.MinecraftForge;
@@ -36,8 +36,8 @@ final class ForgeClient {
 			}
 		});
 
-		// Mod-bus events before 1.21.9; the game's own bus after. 1.21.6 and
-		// 1.21.7 have no HUD event at all: mixin/forgehud draws the line there.
+		// Mod-bus events before 1.21.9; the game's own bus after. 1.21, 1.21.6
+		// and 1.21.7 have no HUD event at all: mixin/forgehud draws the line there.
 		//? if >=1.21.9 {
 		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(ClientKeys.TOGGLE));
 		AddGuiOverlayLayersEvent.BUS.addListener(event ->
@@ -54,10 +54,12 @@ final class ForgeClient {
 		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> BulkMineClient.onDisconnect());
 		//?} else {
 		/*context.getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(ClientKeys.TOGGLE));
-		context.getModEventBus().addListener((AddGuiOverlayLayersEvent event) ->
-				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
 		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> BulkMineClient.onClientTick(Minecraft.getInstance()));
 		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BulkMineClient.onDisconnect());
+		*///?}
+		//? if >=1.21.1 <1.21.6 {
+		/*context.getModEventBus().addListener((AddGuiOverlayLayersEvent event) ->
+				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
 		*///?}
 	}
 

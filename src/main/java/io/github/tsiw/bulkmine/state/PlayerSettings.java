@@ -87,6 +87,11 @@ public final class PlayerSettings {
 		}
 	}
 
+	/** Whether a world's file is open, between {@link #open} and {@link #close}. */
+	public static synchronized boolean isOpen() {
+		return file != null;
+	}
+
 	public static synchronized void close() {
 		ENTRIES.clear();
 		file = null;
@@ -94,7 +99,7 @@ public final class PlayerSettings {
 
 	/** Whether the player has anything saved yet. */
 	public static synchronized boolean isKnown(final ServerPlayer player) {
-		return ENTRIES.containsKey(player.getUUID());
+		return find(player) != null;
 	}
 
 	/** Takes values saved some other way, by an older version of the mod. */
@@ -104,7 +109,24 @@ public final class PlayerSettings {
 	}
 
 	private static Entry entry(final ServerPlayer player) {
+		openFor(player);
 		return ENTRIES.computeIfAbsent(player.getUUID(), id -> new Entry());
+	}
+
+	private static Entry find(final ServerPlayer player) {
+		openFor(player);
+		return ENTRIES.get(player.getUUID());
+	}
+
+	/**
+	 * Opens the player's world's file if nothing has yet. The loaders call
+	 * {@link #open} as a server starts, but not every server says it is
+	 * starting: Forge 1.21's game test server fires no start event at all.
+	 */
+	private static void openFor(final ServerPlayer player) {
+		if (file == null && player.level().getServer() != null) {
+			open(player.level().getServer());
+		}
 	}
 
 	/** Written through a temporary file, so a crash mid-write never leaves half a file. */
@@ -125,7 +147,7 @@ public final class PlayerSettings {
 	}
 
 	public static synchronized boolean isEnabled(final ServerPlayer player) {
-		Entry entry = ENTRIES.get(player.getUUID());
+		Entry entry = find(player);
 		return entry != null && entry.enabled;
 	}
 
@@ -175,7 +197,7 @@ public final class PlayerSettings {
 	 * server's starting value, and moving that in the config moves them with it.
 	 */
 	public static synchronized int cubeSize(final ServerPlayer player) {
-		Entry entry = ENTRIES.get(player.getUUID());
+		Entry entry = find(player);
 		int size = entry == null || entry.cubeSize == null ? ConfigManager.get().server.defaultCubeSize : entry.cubeSize;
 		return Math.min(size, ConfigManager.get().server.maxCubeSize);
 	}
@@ -193,7 +215,7 @@ public final class PlayerSettings {
 	 * protocol stay as they were and older clients keep working.
 	 */
 	public static synchronized boolean cubeBelow(final ServerPlayer player) {
-		Entry entry = ENTRIES.get(player.getUUID());
+		Entry entry = find(player);
 		return entry != null && entry.cubeBelow;
 	}
 
@@ -203,7 +225,7 @@ public final class PlayerSettings {
 	}
 
 	public static synchronized boolean treeBelow(final ServerPlayer player) {
-		Entry entry = ENTRIES.get(player.getUUID());
+		Entry entry = find(player);
 		return entry != null && entry.treeBelow;
 	}
 

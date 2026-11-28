@@ -26,7 +26,10 @@ final class ForgePlatform implements Platform {
 
 	@Override
 	public boolean isShears(final ItemStack stack) {
+		//? if >=1.21.1 {
 		return stack.is(Tags.Items.TOOLS_SHEAR);
+		//?} else
+		/*return stack.is(Tags.Items.SHEARS);*/
 	}
 
 	/** Posts the same event an ordinary break does, for claim mods to cancel. */

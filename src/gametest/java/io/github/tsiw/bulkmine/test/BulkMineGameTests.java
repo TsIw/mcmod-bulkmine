@@ -737,15 +737,29 @@ public class BulkMineGameTests {
 		PlayerSettings.setCubeBelow(player, true);
 		PlayerSettings.setTreeBelow(player, true);
 
+		String saved = savedFile();
 		// Drops everything held in memory and reads the world's file back.
 		PlayerSettings.close();
 		PlayerSettings.open(helper.getLevel().getServer());
 
-		helper.assertTrue(PlayerSettings.isEnabled(player), "enabled was lost");
+		helper.assertTrue(PlayerSettings.isEnabled(player), "enabled was lost (" + player.getUUID() + "; " + saved + ")");
 		helper.assertTrue(PlayerSettings.cubeSize(player) == 7, "cube size was lost: " + PlayerSettings.cubeSize(player));
 		helper.assertTrue(PlayerSettings.cubeBelow(player), "cubeBelow was lost");
 		helper.assertTrue(PlayerSettings.treeBelow(player), "treeBelow was lost");
 		helper.succeed();
+	}
+
+	/** Where the settings file is and whether it exists, for failure messages. */
+	private static String savedFile() {
+		try {
+			java.lang.reflect.Field field = PlayerSettings.class.getDeclaredField("file");
+			field.setAccessible(true);
+			java.nio.file.Path path = (java.nio.file.Path) field.get(null);
+			return path + (path != null && java.nio.file.Files.exists(path)
+					? " exists, " + java.nio.file.Files.size(path) + " bytes" : " missing");
+		} catch (ReflectiveOperationException | java.io.IOException e) {
+			return e.toString();
+		}
 	}
 
 	@BulkTest

@@ -188,7 +188,10 @@ public final class BreakExecutor {
 
 		soundId = wanted;
 		Identifier parsed = Identifier.tryParse(wanted);
+		//? if >=1.21.2 {
 		soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.get(parsed).orElse(null);
+		//?} else
+		/*soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.getHolder(parsed).orElse(null);*/
 		if (soundHolder == null) {
 			BulkMine.LOGGER.warn("durabilityWarningSound: unknown sound \"{}\", playing none", wanted);
 		}

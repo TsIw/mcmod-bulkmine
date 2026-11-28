@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * The HUD line on Forge 1.21.6 and 1.21.7, which have no event for drawing on
- * the HUD: Forge took its overlay API out while the game's GUI rendering was
- * rewritten, and put it back in 1.21.8. Only those two builds compile this
- * class or list it in bulkmine.mixins.json.
+ * The HUD line on Forge 1.21, 1.21.6 and 1.21.7, which have no event for
+ * drawing on the HUD: Forge took its overlay API out while the game's GUI
+ * rendering was rewritten (and before its 1.21.1 replacement). Only those
+ * builds compile this class or list it in bulkmine.mixins.json.
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
