@@ -49,7 +49,10 @@ public class NeoForgeTestMod {
 	}
 
 	private static void registerTests(final RegisterGameTestsEvent event) {
+		//? if >=26.1 {
 		Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(Identifier.fromNamespaceAndPath(ID, "default"));
+		//?} else
+		/*Holder<TestEnvironmentDefinition> environment = event.registerEnvironment(Identifier.fromNamespaceAndPath(ID, "default"));*/
 		ResourceKey<Consumer<GameTestHelper>> function =
 				ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ID, "all_tests"));
 		event.registerTest(Identifier.fromNamespaceAndPath(ID, "all_tests"), new FunctionGameTestInstance(function,

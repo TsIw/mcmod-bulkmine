@@ -73,9 +73,10 @@ dependencies {
 	// classpath from the main source set. Runtime only: never in the jar.
 	runtimeOnly(gametest.output)
 	implementation(minecraft.dependency("net.minecraftforge:forge:$minecraftVersion-${prop("deps.forge")}"))
-	// Writes the mixin's mapping table for obfuscated versions; 26.x and
-	// later are not obfuscated and need none.
-	if (stonecutter.eval(minecraftVersion, "<26")) {
+	// Writes the mixin's mapping table for versions Forge runs under SRG
+	// names. From 1.20.6 Forge runs under Mojang's names, which the sources
+	// already use, and needs none.
+	if (stonecutter.eval(minecraftVersion, "<1.20.6")) {
 		annotationProcessor("org.spongepowered:mixin:0.8.7:processor")
 	}
 }

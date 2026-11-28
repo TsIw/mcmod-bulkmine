@@ -8,7 +8,10 @@ import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+//?} else
+/*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;*/
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -33,7 +36,10 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 				(payload, context) -> BulkMineClient.onState(payload.enabled(), payload.cubeSize()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BulkMineClient.onDisconnect());
 
+		//? if >=26.1 {
 		KeyMappingHelper.registerKeyMapping(ClientKeys.TOGGLE);
+		//?} else
+		/*KeyBindingHelper.registerKeyBinding(ClientKeys.TOGGLE);*/
 		ClientTickEvents.END_CLIENT_TICK.register(BulkMineClient::onClientTick);
 		HudElementRegistry.addLast(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics));
 	}

@@ -23,9 +23,13 @@ public final class BulkMineClient {
 		// Same colours as the HUD line, so the two read as one thing.
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null) {
-			minecraft.player.sendOverlayMessage(enabled
+			Component message = enabled
 					? Component.translatable("bulkmine.toggle.on", cubeSize).withColor(Colours.ON)
-					: Component.translatable("bulkmine.toggle.off").withColor(Colours.OFF));
+					: Component.translatable("bulkmine.toggle.off").withColor(Colours.OFF);
+			//? if >=26.1 {
+			minecraft.player.sendOverlayMessage(message);
+			//?} else
+			/*minecraft.player.displayClientMessage(message, true);*/
 		}
 	}
 

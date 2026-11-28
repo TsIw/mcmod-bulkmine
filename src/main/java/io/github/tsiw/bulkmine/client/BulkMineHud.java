@@ -3,7 +3,10 @@ package io.github.tsiw.bulkmine.client;
 import io.github.tsiw.bulkmine.Colours;
 import io.github.tsiw.bulkmine.config.ConfigManager;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else
+/*import net.minecraft.client.gui.GuiGraphics;*/
 import net.minecraft.network.chat.Component;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -88,7 +91,10 @@ public final class BulkMineHud {
 		return drawn;
 	}
 
+	//? if >=26.1 {
 	public static void render(final GuiGraphicsExtractor graphics) {
+	//?} else
+	/*public static void render(final GuiGraphics graphics) {*/
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null) {
 			return;
@@ -129,7 +135,10 @@ public final class BulkMineHud {
 		Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
 		pose.scale(SCALE, SCALE);
+		//? if >=26.1 {
 		graphics.text(minecraft.font, text, Math.round(x / SCALE), Math.round(y / SCALE), colour, true);
+		//?} else
+		/*graphics.drawString(minecraft.font, text, Math.round(x / SCALE), Math.round(y / SCALE), colour, true);*/
 		pose.popMatrix();
 		drawn++;
 	}

@@ -23,10 +23,17 @@ public class FabricEntrypoint implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(BulkMine::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPED.register(BulkMine::onServerStopped);
 
+		//? if >=26.1 {
 		PayloadTypeRegistry.serverboundPlay().register(
 				BulkMinePayloads.ToggleRequest.TYPE, BulkMinePayloads.ToggleRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(
 				BulkMinePayloads.State.TYPE, BulkMinePayloads.State.CODEC);
+		//?} else {
+		/*PayloadTypeRegistry.playC2S().register(
+				BulkMinePayloads.ToggleRequest.TYPE, BulkMinePayloads.ToggleRequest.CODEC);
+		PayloadTypeRegistry.playS2C().register(
+				BulkMinePayloads.State.TYPE, BulkMinePayloads.State.CODEC);
+		*///?}
 		ServerPlayNetworking.registerGlobalReceiver(
 				BulkMinePayloads.ToggleRequest.TYPE, (payload, context) -> BulkMine.onToggleRequest(context.player()));
 
