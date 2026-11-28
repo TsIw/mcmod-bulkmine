@@ -16,7 +16,6 @@ import net.minecraftforge.common.util.Result;
 //?}
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.network.PacketDistributor;
 
 final class ForgePlatform implements Platform {
 	@Override
@@ -48,11 +47,14 @@ final class ForgePlatform implements Platform {
 
 	@Override
 	public boolean canSendState(final ServerPlayer player) {
-		return ForgeNetwork.CHANNEL.isRemotePresent(player.connection.getConnection());
+		//? if >=1.20.2 {
+		return ForgeNetwork.isPresent(player.connection.getConnection());
+		//?} else
+		/*return ForgeNetwork.isPresent(player.connection.connection);*/
 	}
 
 	@Override
 	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
-		ForgeNetwork.CHANNEL.send(new BulkMinePayloads.State(enabled, cubeSize), PacketDistributor.PLAYER.with(player));
+		ForgeNetwork.sendToPlayer(player, new BulkMinePayloads.State(enabled, cubeSize));
 	}
 }

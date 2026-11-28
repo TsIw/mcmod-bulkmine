@@ -209,6 +209,18 @@ mod.mc_compat = "[26.3]"
 
 # ------------------------------------------------------------------- Forge
 
+[forge."1.20"]
+deps.forge = "46.0.14"
+deps.forge-range = "[46,47)"
+deps.pack-format = "15"
+mod.mc_compat = "[1.20]"
+
+[forge."1.20.1"]
+deps.forge = "47.4.29"
+deps.forge-range = "[47,48)"
+deps.pack-format = "15"
+mod.mc_compat = "[1.20.1]"
+
 [forge."1.20.6"]
 deps.forge = "50.2.15"
 deps.forge-range = "[50,51)"

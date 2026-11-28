@@ -139,6 +139,8 @@ tasks.processResources {
 		"minecraft" to prop("mod.mc_compat"),
 		"forge" to prop("deps.forge-range"),
 		"client_mixins" to if (hudMixin) "\"forgehud.GuiMixin\"" else "",
+		// Only the SRG-named Forge builds (build.legacyforge.gradle.kts) need one.
+		"refmap" to "",
 	)
 	inputs.properties(expansions)
 	filesMatching(listOf("META-INF/mods.toml", "bulkmine.mixins.json")) {

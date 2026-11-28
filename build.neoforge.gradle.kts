@@ -103,6 +103,7 @@ tasks.processResources {
 		"minecraft" to prop("mod.mc_compat"),
 		"neoforge" to prop("deps.neoforge-range"),
 		"client_mixins" to "",
+		"refmap" to "",
 	)
 	inputs.properties(expansions)
 	filesMatching(listOf("META-INF/neoforge.mods.toml", "bulkmine.mixins.json")) {

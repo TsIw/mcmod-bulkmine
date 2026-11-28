@@ -15,7 +15,6 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.network.PacketDistributor;
 
 /** Forge's way into {@link BulkMineClient}. Only touched on the client. */
 final class ForgeClient {
@@ -27,12 +26,12 @@ final class ForgeClient {
 			@Override
 			public boolean canSendToggle() {
 				return Minecraft.getInstance().getConnection() != null
-						&& ForgeNetwork.CHANNEL.isRemotePresent(Minecraft.getInstance().getConnection().getConnection());
+						&& ForgeNetwork.isPresent(Minecraft.getInstance().getConnection().getConnection());
 			}
 
 			@Override
 			public void sendToggle() {
-				ForgeNetwork.CHANNEL.send(new BulkMinePayloads.ToggleRequest(), PacketDistributor.SERVER.noArg());
+				ForgeNetwork.sendToServer(new BulkMinePayloads.ToggleRequest());
 			}
 		});
 
@@ -54,12 +53,24 @@ final class ForgeClient {
 		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> BulkMineClient.onDisconnect());
 		//?} else {
 		/*context.getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(ClientKeys.TOGGLE));
-		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> BulkMineClient.onClientTick(Minecraft.getInstance()));
 		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BulkMineClient.onDisconnect());
+		*///?}
+		// The client tick: its own Post event from 1.20.5, a phase of one event before.
+		//? if >=1.20.5 <1.21.6 {
+		/*MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> BulkMineClient.onClientTick(Minecraft.getInstance()));
+		*///?} else if <1.20.5 {
+		/*MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
+			if (event.phase == TickEvent.Phase.END) {
+				BulkMineClient.onClientTick(Minecraft.getInstance());
+			}
+		});
 		*///?}
 		//? if >=1.20.6 <1.21 || >=1.21.1 <1.21.6 {
 		/*context.getModEventBus().addListener((AddGuiOverlayLayersEvent event) ->
 				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
+		*///?} else if <1.20.6 {
+		/*context.getModEventBus().addListener((net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) ->
+				event.registerAboveAll("status", (gui, graphics, partialTick, width, height) -> BulkMineHud.render(graphics)));
 		*///?}
 	}
 

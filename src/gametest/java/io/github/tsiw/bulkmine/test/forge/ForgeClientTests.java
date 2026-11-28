@@ -13,8 +13,15 @@ final class ForgeClientTests {
 		if (ClientDriver.enabled()) {
 			//? if >=1.21.6 {
 			TickEvent.ClientTickEvent.Post.BUS.addListener(event -> ClientDriver.tick());
-			//?} else
-			/*MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> ClientDriver.tick());*/
+			//?} else if >=1.20.5 {
+			/*MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> ClientDriver.tick());
+			*///?} else {
+			/*MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
+				if (event.phase == TickEvent.Phase.END) {
+					ClientDriver.tick();
+				}
+			});
+			*///?}
 		}
 	}
 }

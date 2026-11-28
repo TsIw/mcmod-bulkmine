@@ -99,6 +99,29 @@ public final class TestContext {
 
 	@SuppressWarnings("removal")
 	public ServerPlayer makeMockServerPlayerInLevel() {
+		//? if forge && <1.20.2 {
+		/*// The game's own mock joins with a connection that has no network
+		// channel, and Forge 1.20.1 sends its registry packets down that
+		// channel as anyone joins. The same mock, with an in-memory channel.
+		ServerLevel level = host.getLevel();
+		ServerPlayer player = new ServerPlayer(level.getServer(), level,
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+			@Override
+			public boolean isSpectator() {
+				return false;
+			}
+
+			@Override
+			public boolean isCreative() {
+				return true;
+			}
+		};
+		net.minecraft.network.Connection connection =
+				new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+		new io.netty.channel.embedded.EmbeddedChannel(connection);
+		level.getServer().getPlayerList().placeNewPlayer(connection, player);
+		return player;
+		*///?} else
 		return host.makeMockServerPlayerInLevel();
 	}
 

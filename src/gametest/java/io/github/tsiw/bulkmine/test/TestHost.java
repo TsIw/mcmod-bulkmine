@@ -14,7 +14,10 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
  * The one game test each loader registers. It runs all of BulkMine's own
  * tests through {@link TestRunner} and fails if any of them did.
  */
-//? if forge && <1.21.5 {
+//? if forge && <1.20.6 {
+/*@net.minecraftforge.gametest.GameTestHolder("bulkmine_gametest")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
+*///?} else if forge && <1.21.5 {
 /*@net.minecraftforge.gametest.GameTestHolder("bulkmine_gametest")
 *///?} else if neoforge && <1.21.5 {
 /*@net.neoforged.neoforge.gametest.GameTestHolder("bulkmine_gametest")
@@ -31,13 +34,14 @@ public class TestHost {
 	// own annotation, and the test stands on an empty structure: Fabric's,
 	// or for Forge and NeoForge data/bulkmine_gametest/structure(s)/empty.nbt.
 	// Forge keeps only tests whose name starts with an enabled namespace,
-	// which the @GameTestHolder prefix gives; NeoForge needs the template
-	// left unprefixed.
+	// which the @GameTestHolder prefix gives. NeoForge, and Forge before
+	// 1.20.6 (which never reads a namespace in the template), need the
+	// template left unprefixed instead.
 	//? if fabric && >=1.21.5 {
 	@GameTest(structure = "fabric-gametest-api-v1:empty", maxTicks = 20)
 	//?} else if fabric {
 	/*@GameTest(template = "fabric-gametest-api-v1:empty", timeoutTicks = 20)
-	*///?} else if forge && <1.21.5 {
+	*///?} else if forge && >=1.20.6 && <1.21.5 {
 	/*@GameTest(template = "bulkmine_gametest:empty", timeoutTicks = 20)
 	*///?} else if <1.21.5 {
 	/*@GameTest(template = "empty", timeoutTicks = 20)

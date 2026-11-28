@@ -21,8 +21,13 @@ plugins {
 // the sources (the //? comments) for each of them.
 stonecutter {
 	create(rootProject) {
+		// Forge before 1.20.6 runs under SRG names and builds with its own
+		// script (see build.legacyforge.gradle.kts).
+		val legacyForge = setOf("1.20", "1.20.1")
+		fun script(minecraft: String, loader: String) =
+			if (loader == "forge" && minecraft in legacyForge) "build.legacyforge.gradle.kts" else "build.$loader.gradle.kts"
 		fun target(minecraft: String, vararg loaders: String) =
-			loaders.forEach { version("$minecraft-$it", minecraft).buildscript = "build.$it.gradle.kts" }
+			loaders.forEach { version("$minecraft-$it", minecraft).buildscript = script(minecraft, it) }
 
 		for (minecraft in listOf("1.20.6", "1.21", "1.21.1")) {
 			target(minecraft, "fabric", "neoforge", "forge")
@@ -30,10 +35,13 @@ stonecutter {
 		// Forge never had a 1.20.5 or a 1.21.2 release. NeoForge's one 1.20.5
 		// beta was never published with the files ModDevGradle builds against,
 		// and 1.20.6 replaced it within days.
+		// Forge 1.20.2-1.20.4 run under SRG names like 1.20.1, but ModDevGradle's
+		// legacy plugin, which remaps for that, stops at 1.20.1, and ForgeGradle
+		// 7 does not remap at all; they are left out until one of them can.
 		// NeoForge 1.20.2 and 1.20.3 were never published with the files
 		// ModDevGradle builds against either; NeoForge's own 1.20.4 replaced them.
-		target("1.20", "fabric")
-		target("1.20.1", "fabric")
+		target("1.20", "fabric", "forge")
+		target("1.20.1", "fabric", "forge")
 		target("1.20.2", "fabric")
 		target("1.20.3", "fabric")
 		target("1.20.4", "fabric", "neoforge")
