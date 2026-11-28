@@ -64,6 +64,9 @@ legacyForge {
 			if (project.hasProperty("clientTest")) {
 				systemProperty("bulkmine.clienttest", "${layout.buildDirectory.get().asFile}/bulkmine-client.txt")
 			}
+			// gradlew runClient -PquickPlay=host:port joins that server at once,
+			// to try the mod against a real Forge server running the shipped jar.
+			findProperty("quickPlay")?.let { programArguments.addAll("--quickPlayMultiplayer", it.toString()) }
 		}
 		create("gameTestServer") {
 			type = "gameTestServer"

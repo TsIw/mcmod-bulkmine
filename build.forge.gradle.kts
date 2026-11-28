@@ -87,6 +87,19 @@ if (stonecutter.eval(minecraftVersion, ">=1.21 <1.21.1")) {
 	}
 }
 
+// The ordinary server those two start listens on a port, and the tests of
+// several builds may run at once: port 0 lets the system pick a free one.
+if (testsByCommand) {
+	tasks.matching { it.name == "runGameTestServer" }.configureEach {
+		doFirst {
+			val properties = layout.projectDirectory.file("run/server.properties").asFile
+			properties.parentFile.mkdirs()
+			val lines = if (properties.exists()) properties.readLines().filterNot { it.startsWith("server-port=") } else emptyList()
+			properties.writeText((lines + "server-port=0").joinToString(System.lineSeparator()) + System.lineSeparator())
+		}
+	}
+}
+
 repositories {
 	minecraft.mavenizer(this)
 	maven(fg.forgeMaven)

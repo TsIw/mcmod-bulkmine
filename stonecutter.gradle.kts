@@ -23,3 +23,14 @@ stonecutter parameters {
 		}
 	}
 }
+
+// A development run that hangs -- a test server that never starts its tests,
+// a client stuck on a screen -- is stopped after twenty minutes, so the other
+// builds of a parallel test run (tools/testall.sh) still finish.
+subprojects {
+	tasks.configureEach {
+		if (name.startsWith("run")) {
+			timeout = java.time.Duration.ofMinutes(20)
+		}
+	}
+}

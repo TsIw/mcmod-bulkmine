@@ -4,7 +4,7 @@
 # build from its test report.
 #
 #   tools/testall.sh                 every build in settings.gradle.kts,
-#                                    one after another
+#                                    SERVERS of them at once (default 10)
 #   tools/testall.sh 26.2-neoforge   just that one
 #   tools/testall.sh --client [...]  the client smoke test instead. Opens a
 #                                    Minecraft window per build, CLIENTS of
@@ -62,22 +62,26 @@ if $client; then
 	exit 0
 fi
 
+# One Gradle call runs every build's game test server, SERVERS at a time
+# (default 10). A server that hangs (one that never runs its tests) is cut
+# off by the twenty-minute limit every run task has (stonecutter.gradle.kts).
+tasks=()
+for node in "${nodes[@]}"; do
+	rm -f "versions/$node/build/bulkmine-tests.xml"
+	case "$node" in
+		*-forge) tasks+=(":$node:runGameTestServer") ;;
+		*) tasks+=(":$node:runGametest") ;;
+	esac
+done
+log="build/testall/server.log"
+timeout 10800 ./gradlew "${tasks[@]}" --parallel --max-workers="${SERVERS:-10}" --continue --console=plain > "$log" 2>&1
+code=$?
 for node in "${nodes[@]}"; do
 	report="versions/$node/build/bulkmine-tests.xml"
-	rm -f "$report"
-	log="build/testall/$node.log"
-	case "$node" in
-		*-forge) task=runGameTestServer ;;
-		*) task=runGametest ;;
-	esac
-	# A server that hangs (one that never runs its tests) is cut off after a
-	# quarter of an hour so the rest still run.
-	timeout 900 ./gradlew ":$node:$task" --console=plain > "$log" 2>&1
-	code=$?
 	if [ -f "$report" ]; then
 		tests=$(grep -o 'tests="[0-9]*"' "$report" | head -1 | tr -dc 0-9)
 		failures=$(grep -o 'failures="[0-9]*"' "$report" | head -1 | tr -dc 0-9)
-		line="$node: $((tests - failures))/$tests passed (gradle exit $code)"
+		line="$node: $((tests - failures))/$tests passed"
 	else
 		line="$node: NO REPORT (gradle exit $code) -- see $log"
 	fi
