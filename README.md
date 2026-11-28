@@ -400,6 +400,16 @@ gradlew :26.2-fabric:runSurvey [-PsurveySeeds=100] [-PsurveyForests=25]
 
 並列で動かすと、1.21.4 の Fabric のクライアントが Minecraft の起動中（テクスチャの読み込み）に止まることがあります。BulkMine のテストが始まる前の段階で、単独で流し直すと通ります。
 
+### 実際のサーバーでの確認
+
+配布する jar を本物のサーバーに入れて確かめるときは、開発用のクライアントをそのサーバーへ直接つなげます。Fabric と Forge 1.20 / 1.20.1 で使えます。
+
+```
+gradlew :26.2-fabric:runClient -PquickPlay=localhost:25565 -Pusername=Tester
+```
+
+`-Pusername`（Fabric のみ）で名前を固定すると、オフラインモードのサーバーでは毎回同じプレイヤーとして扱われます。1.3 の設定の引き継ぎは、この方法で確かめました。1.3.2 を入れた Fabric 26.2 サーバーで設定を保存し、jar を 1.4.0 に差し替えて参加し直すと、設定がワールドの `data/bulkmine-players.json` に移り、プレイヤーデータから古い値が消えます。
+
 ## バージョンごとの注意点
 
 移植で実際に踏んだ違いです。該当するバージョンを触るときに参照してください。

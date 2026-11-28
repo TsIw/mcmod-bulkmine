@@ -846,6 +846,37 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
+	/**
+	 * One config file is meant to move between every Minecraft version and
+	 * loader. Ids this version does not have -- a block from a newer release,
+	 * another mod's tool -- must be skipped in play but kept in the file, so a
+	 * rewrite here (load, or any /bulkmine edit) does not strip them for the
+	 * version that does have them.
+	 */
+	@BulkTest
+	public void idsThisVersionLacksSurviveARewrite(final TestContext helper) {
+		BulkMineConfig config = new BulkMineConfig();
+		config.server.blocks.pickaxe.add("bulkmine_future:unobtainium");
+		config.server.blocks.blacklist.add("bulkmine_future:glass");
+		config.server.tools.add(new BulkMineConfig.ToolEntry("bulkmine_future:paxel", List.of("pickaxe")));
+		config.server.durabilityWarningSound = "bulkmine_future:block.ding";
+		String written = ConfigWriter.render(config);
+
+		com.google.gson.stream.JsonReader json = new com.google.gson.stream.JsonReader(new java.io.StringReader(written));
+		json.setLenient(true);
+		BulkMineConfig reread = new com.google.gson.Gson().fromJson(
+				com.google.gson.JsonParser.parseReader(json), BulkMineConfig.class);
+		ConfigManager.replace(reread);
+		ToolRegistry.reload(ConfigManager.get());
+		BlockWhitelist.reload(ConfigManager.get());
+
+		helper.assertTrue(ConfigWriter.render(reread).equals(written), "rewriting the file changed it");
+		helper.assertTrue(BlockWhitelist.cubeRolesFor(Blocks.STONE.defaultBlockState()).contains(Role.PICKAXE),
+				"the known entries stopped working");
+		resetConfig();
+		helper.succeed();
+	}
+
 	// ------------------------------------------------------------- plumbing
 
 	/** Fresh defaults plus a toggled-on player holding {@code item}. */

@@ -78,6 +78,14 @@ loom {
 	}
 
 	runs {
+		// gradlew runClient -PquickPlay=host:port [-Pusername=Name] joins that
+		// server at once, to try the mod against a real server running a
+		// shipped jar. A fixed name keeps the same offline UUID across runs.
+		named("client") {
+			findProperty("quickPlay")?.let { programArgs("--quickPlayMultiplayer", it.toString()) }
+			findProperty("username")?.let { programArgs("--username", it.toString()) }
+		}
+
 		create("gametest") {
 			server()
 			configName = "Game Test"
