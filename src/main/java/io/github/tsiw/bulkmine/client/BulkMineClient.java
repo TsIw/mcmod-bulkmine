@@ -24,8 +24,8 @@ public final class BulkMineClient {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player != null) {
 			Component message = enabled
-					? Component.translatable("bulkmine.toggle.on", cubeSize).withColor(Colours.ON)
-					: Component.translatable("bulkmine.toggle.off").withColor(Colours.OFF);
+					? Component.translatable("bulkmine.toggle.on", cubeSize).withStyle(style -> style.withColor(Colours.ON))
+					: Component.translatable("bulkmine.toggle.off").withStyle(style -> style.withColor(Colours.OFF));
 			//? if >=26.1 {
 			minecraft.player.sendOverlayMessage(message);
 			//?} else

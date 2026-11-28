@@ -774,7 +774,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	//? if fabric {
+	// BulkMine 1.3 only ever ran on 26.x, so only those builds can meet its settings.
+	//? if fabric && >=26.1 {
 	@BulkTest
 	public void legacyAttachmentsExistBeforeAnyPlayerDataIsRead(final TestContext helper) {
 		// Recorded at server start by AttachmentProbe, which is the only moment

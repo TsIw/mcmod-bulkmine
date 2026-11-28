@@ -90,7 +90,12 @@ public final class BreakExecutor {
 			}
 
 			Block block = state.getBlock();
+			//? if >=1.20.3 {
 			BlockState adjusted = block.playerWillDestroy(level, pos, state, player);
+			//?} else {
+			/*block.playerWillDestroy(level, pos, state, player);
+			BlockState adjusted = state;
+			*///?}
 			boolean removed = level.removeBlock(pos, false);
 			if (!removed) {
 				continue;
@@ -157,7 +162,7 @@ public final class BreakExecutor {
 	private static void warnDurabilityLimit(
 			final ServerLevel level, final ServerPlayer player, final String soundId) {
 		player.sendSystemMessage(
-				Component.translatable("bulkmine.durability.limit").withColor(Colours.ALERT), true);
+				Component.translatable("bulkmine.durability.limit").withStyle(style -> style.withColor(Colours.ALERT)), true);
 
 		Holder<SoundEvent> sound = warningSound(soundId);
 		if (sound == null) {

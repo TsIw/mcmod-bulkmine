@@ -30,6 +30,10 @@ stonecutter {
 		// Forge never had a 1.20.5 or a 1.21.2 release. NeoForge's one 1.20.5
 		// beta was never published with the files ModDevGradle builds against,
 		// and 1.20.6 replaced it within days.
+		// NeoForge 1.20.2 and 1.20.3 were never published with the files
+		// ModDevGradle builds against either; NeoForge's own 1.20.4 replaced them.
+		target("1.20.2", "fabric")
+		target("1.20.3", "fabric")
 		target("1.20.4", "fabric", "neoforge")
 		target("1.20.5", "fabric")
 		target("1.21.2", "fabric", "neoforge")

@@ -19,10 +19,18 @@ version = "${prop("mod.version")}+fabric-$minecraft"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 
+// BulkMine 1.3 kept player settings in Fabric attachments, and only ever ran
+// on 26.x; older builds have none to move over (and older Fabric APIs have no
+// attachments at all).
+val legacySettings = stonecutter.eval(minecraft, ">=26.1")
+
 // Only this loader's half of src/main/java/.../platform is compiled.
 sourceSets.main {
 	java {
 		exclude("**/platform/neoforge/**", "**/platform/forge/**", "**/bulkmine/mixin/**")
+		if (!legacySettings) {
+			exclude("**/platform/fabric/LegacySettings.java")
+		}
 	}
 }
 
@@ -33,6 +41,9 @@ val gametest: SourceSet = sourceSets.create("gametest") {
 	runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
 	java {
 		exclude("**/test/neoforge/**", "**/test/forge/**")
+		if (!legacySettings) {
+			exclude("**/test/fabric/AttachmentProbe.java")
+		}
 		// Fabric's client test API starts at 1.21.4; older versions are
 		// driven by ClientDriver instead (see the clientGametest run).
 		if (!clientTestApi) {
@@ -43,6 +54,12 @@ val gametest: SourceSet = sourceSets.create("gametest") {
 
 tasks.named<ProcessResources>("processGametestResources") {
 	exclude("META-INF/**", "data/bulkmine_gametest/test_instance/**")
+	inputs.property("legacySettings", legacySettings)
+	if (!legacySettings) {
+		filesMatching("fabric.mod.json") {
+			filter { line -> if (line.contains("AttachmentProbe")) "" else line }
+		}
+	}
 }
 
 loom {

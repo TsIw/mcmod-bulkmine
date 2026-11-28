@@ -20,7 +20,10 @@ public class FabricEntrypoint implements ModInitializer {
 	public void onInitialize() {
 		Platform.install(new FabricPlatform());
 		BulkMine.init();
+		// BulkMine 1.3, which kept settings in attachments, only ever ran on 26.x.
+		//? if >=26.1 {
 		LegacySettings.init();
+		//?}
 
 		ServerLifecycleEvents.SERVER_STARTING.register(BulkMine::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPED.register(BulkMine::onServerStopped);
@@ -46,7 +49,9 @@ public class FabricEntrypoint implements ModInitializer {
 		*///?}
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			//? if >=26.1 {
 			LegacySettings.migrate(handler.getPlayer());
+			//?}
 			BulkMine.onPlayerJoin(handler.getPlayer());
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BulkMine.onPlayerLeave(handler.getPlayer()));
