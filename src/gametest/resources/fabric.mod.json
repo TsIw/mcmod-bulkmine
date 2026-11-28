@@ -3,7 +3,7 @@
 	"id": "bulkmine-gametest",
 	"version": "1.0.0",
 	"name": "BulkMine Game Tests",
-	"description": "Server-side game tests for BulkMine. Development only -- never shipped in the mod jar.",
+	"description": "Game tests for BulkMine. Development only -- never shipped in the mod jar.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
@@ -14,6 +14,9 @@
 			"io.github.tsiw.bulkmine.test.BulkMineGameTests",
 			"io.github.tsiw.bulkmine.test.TreeGameTests",
 			"io.github.tsiw.bulkmine.test.TreeSurvey"
+		],
+		"fabric-client-gametest": [
+			"io.github.tsiw.bulkmine.test.ClientSmokeTest"
 		]
 	},
 	"depends": {

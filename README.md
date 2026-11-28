@@ -273,6 +273,7 @@ build.bat
 |---|---|
 | `gradlew runClient` | 開発用クライアント起動 |
 | `gradlew runGametest` | ゲームテスト（サーバー起動〜自動実行） |
+| `gradlew runClientGametest` | クライアントのスモークテスト（クライアント起動〜自動実行） |
 | `gradlew build` | jarのビルドのみ |
 
 `run/` は開発用クライアントのゲームフォルダです。ワールド、ログ、Modが書き出す設定、テスト用に入れた他のModがすべてここに入るため、リポジトリからは除外しています。
@@ -311,9 +312,19 @@ gradlew runSurvey [-PsurveySeeds=100] [-PsurveyForests=25]
 
 通常の `runGametest` では計測は実行されず、すぐに合格します。計測で見つかった最悪の森は、`TreeGameTests` に固定のテストとして入れてあります。
 
+### クライアントのテスト
+
+```
+gradlew runClientGametest
+```
+
+ゲームテストはサーバー上で動くため、クライアント側のコード（トグルキー、HUD表示、通信の受け取り）は一度も読み込まれません。`ClientSmokeTest` は実際のクライアントを起動し、シングルプレイのワールドを作って、Vキーで ON(3) → ON(5) → OFF と切り替わること、F1でHUDが隠れることを確かめます。HUDを描いた状態のスクリーンショットを `run/screenshots/` に残します。テスト中はMinecraftのウィンドウが開きます。
+
 ### 対応バージョンの確認方法
 
 ビルドは 26.2 に対して行い、同じ jar を 26.1〜26.3 で使います。対応範囲を確認するときは、作業コピーで `minecraft_version` と `fabric_api_version` だけを差し替え、**26.2 でコンパイルした `build/classes/java/main` と `client` をそのまま置いて** `gradlew runGametest -x compileJava -x compileClientJava` を実行します。ソースを各バージョン向けにコンパイルし直すと、配布する jar そのものの互換性を確かめたことにならないためです（26.x は難読化されていないので、クラスは再マップなしでそのまま読み込まれます）。
+
+クライアントのテストも同じやり方で、`gradlew runClientGametest -x compileJava -x compileClientJava` を各バージョンで実行します。1.3.1 までは、26.2 でコンパイルしたクライアント側のコードが、26.1〜26.1.2 では描画時に、26.3 では起動時に落ちていました。サーバーのテストでは見つからないため、リリース前には必ず両方を実行します。
 
 26.3 では `ConfiguredFeature` が `Feature` に統合され、`Registries.CONFIGURED_FEATURE` も `Registries.FEATURE` になりました。Mod 本体は使っていませんが、`TreeGameTests` の木を生やす部分がこれを使っているため、26.3 で試すときはそれらを書き換えます。
 

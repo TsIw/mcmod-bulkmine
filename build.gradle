@@ -45,6 +45,15 @@ loom {
 			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/junit.xml"
 		}
 
+		// Starts the real client and drives it: gradlew runClientGametest.
+		// The server game tests never load the client half of the mod.
+		clientGametest {
+			client()
+			name = "Client Game Test"
+			source sourceSets.gametest
+			vmArg "-Dfabric.client.gametest"
+		}
+
 		// Measures how much of a grown tree a swing leaves, over many seeds:
 		// gradlew runSurvey [-PsurveySeeds=100] [-PsurveyForests=25].
 		// Writes run/bulkmine-survey/*.txt. Too slow for every test run.
@@ -59,6 +68,13 @@ loom {
 			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get().asFile}/survey-junit.xml"
 		}
 	}
+}
+
+// The client smoke test drives the client half of the mod. After the loom
+// block, which is what creates the client source set.
+sourceSets.gametest {
+	compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+	runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output
 }
 
 dependencies {

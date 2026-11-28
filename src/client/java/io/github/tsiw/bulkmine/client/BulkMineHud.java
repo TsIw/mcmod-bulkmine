@@ -7,6 +7,11 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.function.Predicate;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Gui;
 import org.joml.Matrix3x2fStack;
 
 /**
@@ -24,6 +29,47 @@ public final class BulkMineHud implements HudElement {
 	private static final int COLOUR_OFF = Colours.opaque(Colours.OFF);
 	private static final int COLOUR_UNSUPPORTED = Colours.opaque(Colours.ALERT);
 
+	/**
+	 * Whether F1 has hidden the HUD. 26.1 kept that in {@code Options.hideGui};
+	 * 26.2 moved it to {@code Gui.hud}. The one jar runs on both, so it looks
+	 * for whichever this game has, once, rather than naming either: a jar
+	 * that names a field the game lacks fails the moment it draws.
+	 */
+	private static final Predicate<Minecraft> GUI_HIDDEN = findGuiHidden();
+
+	/** Whether F1 has hidden the HUD, on whichever 26.x this is. */
+	public static boolean guiHidden(final Minecraft minecraft) {
+		return GUI_HIDDEN.test(minecraft);
+	}
+
+	private static Predicate<Minecraft> findGuiHidden() {
+		try {
+			Field hud = Gui.class.getField("hud");
+			Method isHidden = hud.getType().getMethod("isHidden");
+			return minecraft -> {
+				try {
+					return (boolean) isHidden.invoke(hud.get(minecraft.gui));
+				} catch (ReflectiveOperationException e) {
+					return false;
+				}
+			};
+		} catch (NoSuchFieldException | NoSuchMethodException e) {
+			// An older game: fall through to the option.
+		}
+		try {
+			Field hideGui = Options.class.getField("hideGui");
+			return minecraft -> {
+				try {
+					return hideGui.getBoolean(minecraft.options);
+				} catch (IllegalAccessException e) {
+					return false;
+				}
+			};
+		} catch (NoSuchFieldException e) {
+			return minecraft -> false;
+		}
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -31,7 +77,7 @@ public final class BulkMineHud implements HudElement {
 			return;
 		}
 		// F1 and the F3 debug screen both mean "get out of the way".
-		if (minecraft.gui.hud.isHidden() || minecraft.getDebugOverlay().showDebugScreen()) {
+		if (guiHidden(minecraft) || minecraft.getDebugOverlay().showDebugScreen()) {
 			return;
 		}
 
