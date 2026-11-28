@@ -19,10 +19,18 @@ version = "${prop("mod.version")}+forge-$minecraftVersion"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 
+// Forge 1.21.6 and 1.21.7 have no event for drawing on the HUD, so those two
+// draw the status line from a mixin into the game's own HUD rendering. Their
+// game test server is also an ordinary server (see the gameTestServer run).
+val hudMixin = stonecutter.eval(minecraftVersion, ">=1.21.6 <1.21.8")
+
 // Only this loader's half of src/main/java/.../platform is compiled.
 sourceSets.main {
 	java {
 		exclude("**/platform/fabric/**", "**/platform/neoforge/**")
+		if (!hudMixin) {
+			exclude("**/mixin/forgehud/**")
+		}
 	}
 }
 
@@ -57,6 +65,12 @@ minecraft {
 		register("gameTestServer") {
 			systemProperty("forge.enabledGameTestNamespaces", "bulkmine_gametest")
 			systemProperty("bulkmine.test.report", "${layout.buildDirectory.get().asFile}/bulkmine-tests.xml")
+			// Forge 1.21.6 and 1.21.7 start an ordinary server here, which
+			// never runs a test: the test mod starts it by command instead.
+			if (hudMixin) {
+				systemProperty("bulkmine.test.byCommand", "true")
+				args("--nogui")
+			}
 		}
 	}
 }
@@ -112,9 +126,10 @@ tasks.processResources {
 		"version" to version.toString(),
 		"minecraft" to prop("mod.mc_compat"),
 		"forge" to prop("deps.forge-range"),
+		"client_mixins" to if (hudMixin) "\"forgehud.GuiMixin\"" else "",
 	)
 	inputs.properties(expansions)
-	filesMatching("META-INF/mods.toml") {
+	filesMatching(listOf("META-INF/mods.toml", "bulkmine.mixins.json")) {
 		expand(expansions)
 	}
 	exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")

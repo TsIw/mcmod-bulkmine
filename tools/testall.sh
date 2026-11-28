@@ -8,6 +8,8 @@
 #   tools/testall.sh --client [...]  the client smoke test instead, which
 #                                    opens a Minecraft window per build
 set -u
+# A build that hangs (a server that never runs its tests, a client stuck on a
+# screen) is cut off after half an hour so the rest still run.
 cd "$(dirname "$0")/.."
 
 client=false
@@ -43,7 +45,7 @@ for node in "${nodes[@]}"; do
 				# Fabric's client test API fails the run itself.
 				shots="versions/$node/run/screenshots"
 				rm -rf "$shots"
-				./gradlew ":$node:runClientGametest" --console=plain > "$log" 2>&1
+				timeout 1800 ./gradlew ":$node:runClientGametest" --console=plain > "$log" 2>&1
 				code=$?
 				count=$(ls "$shots" 2>/dev/null | wc -l)
 				if [ $code -eq 0 ]; then
@@ -57,8 +59,8 @@ for node in "${nodes[@]}"; do
 				result="versions/$node/build/bulkmine-client.txt"
 				rm -f "$result"
 				case "$node" in
-					*-forge) ./gradlew ":$node:runClient" -PclientTest --console=plain > "$log" 2>&1 ;;
-					*) ./gradlew ":$node:runClientGametest" --console=plain > "$log" 2>&1 ;;
+					*-forge) timeout 1800 ./gradlew ":$node:runClient" -PclientTest --console=plain > "$log" 2>&1 ;;
+					*) timeout 1800 ./gradlew ":$node:runClientGametest" --console=plain > "$log" 2>&1 ;;
 				esac
 				code=$?
 				if [ -f "$result" ]; then
@@ -75,7 +77,7 @@ for node in "${nodes[@]}"; do
 	report="versions/$node/build/bulkmine-tests.xml"
 	rm -f "$report"
 	log="build/testall/$node.log"
-	./gradlew ":$node:$(task_for "$node")" --console=plain > "$log" 2>&1
+	timeout 1800 ./gradlew ":$node:$(task_for "$node")" --console=plain > "$log" 2>&1
 	code=$?
 	if [ -f "$report" ]; then
 		tests=$(grep -o 'tests="[0-9]*"' "$report" | head -1 | tr -dc 0-9)

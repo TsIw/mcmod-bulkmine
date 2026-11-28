@@ -41,7 +41,7 @@ public class ForgeEntrypoint {
 				BulkMine.registerCommands(event.getDispatcher(), event.getBuildContext()));
 
 		if (FMLEnvironment.dist.isClient()) {
-			ForgeClient.init();
+			ForgeClient.init(context);
 		}
 	}
 }

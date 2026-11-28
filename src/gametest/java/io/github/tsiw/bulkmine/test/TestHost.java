@@ -3,6 +3,7 @@ package io.github.tsiw.bulkmine.test;
 import io.github.tsiw.bulkmine.test.harness.TestRunner;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 //? if fabric {
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 //?}
@@ -22,8 +23,13 @@ public class TestHost {
 	//?}
 	public void allTests(final GameTestHelper helper) {
 		String failure = TestRunner.runAll(helper, TESTS, SURVEY);
+		// Run by command on a server that is not a game test server (Forge
+		// 1.21.6 and 1.21.7): nothing else will stop it.
+		if (Boolean.getBoolean("bulkmine.test.byCommand")) {
+			helper.getLevel().getServer().halt(false);
+		}
 		if (failure != null) {
-			helper.fail(failure);
+			helper.fail(Component.literal(failure));
 		}
 		helper.succeed();
 	}

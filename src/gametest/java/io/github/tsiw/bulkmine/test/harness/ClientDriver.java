@@ -20,7 +20,9 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+//? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
+//?}
 
 /**
  * The client smoke test for the loaders with no client test API of their
@@ -97,7 +99,7 @@ public final class ClientDriver {
 		// Whatever screen the game opens on -- the title screen, or on a first
 		// run the accessibility welcome -- once it has finished loading.
 		plan.add(new Step("the game to finish loading", () -> loaded(minecraft) && screen(minecraft) != null,
-				() -> CreateWorldScreen.openFresh(minecraft, () -> setScreen(minecraft, new TitleScreen()))));
+				() -> openCreateWorld(minecraft)));
 		plan.add(new Step("the create world screen", () -> screen(minecraft) instanceof CreateWorldScreen,
 				() -> create((CreateWorldScreen) screen(minecraft))));
 		plan.add(new Step("the world to load", () -> {
@@ -194,8 +196,21 @@ public final class ClientDriver {
 		}
 	}
 
+	private static void openCreateWorld(final Minecraft minecraft) {
+		//? if >=1.21.9 {
+		CreateWorldScreen.openFresh(minecraft, () -> setScreen(minecraft, new TitleScreen()));
+		//?} else {
+		/*CreateWorldScreen.openFresh(minecraft, new TitleScreen());
+		*///?}
+	}
+
 	/** A press and a release, through the game's keyboard handler. */
 	private static void press(final Minecraft minecraft, final int key) {
+		//? if <1.21.9 {
+		/*long window = minecraft.getWindow().getWindow();
+		minecraft.keyboardHandler.keyPress(window, key, 0, 1, 0);
+		minecraft.keyboardHandler.keyPress(window, key, 0, 0, 0);
+		*///?} else {
 		try {
 			Method keyPress = KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, KeyEvent.class);
 			keyPress.setAccessible(true);
@@ -206,6 +221,7 @@ public final class ClientDriver {
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError("could not press key " + key, e);
 		}
+		//?}
 	}
 
 	private static void check(final boolean condition, final String message) {

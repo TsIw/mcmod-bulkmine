@@ -14,7 +14,10 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+//? if >=1.21.7 {
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+//?} else
+/*import net.neoforged.neoforge.network.PacketDistributor;*/
 import net.neoforged.neoforge.common.NeoForge;
 
 /** NeoForge's way into {@link BulkMineClient}. Loaded on the client only. */
@@ -30,12 +33,17 @@ public class NeoForgeClientEntrypoint {
 
 			@Override
 			public void sendToggle() {
+				//? if >=1.21.7 {
 				ClientPacketDistributor.sendToServer(new BulkMinePayloads.ToggleRequest());
+				//?} else
+				/*PacketDistributor.sendToServer(new BulkMinePayloads.ToggleRequest());*/
 			}
 		});
 
 		modBus.addListener((RegisterKeyMappingsEvent event) -> {
+			//? if >=1.21.9 {
 			event.registerCategory(ClientKeys.TOGGLE.getCategory());
+			//?}
 			event.register(ClientKeys.TOGGLE);
 		});
 		modBus.addListener((RegisterGuiLayersEvent event) ->

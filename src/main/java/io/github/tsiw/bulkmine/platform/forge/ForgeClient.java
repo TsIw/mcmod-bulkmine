@@ -7,10 +7,13 @@ import io.github.tsiw.bulkmine.client.ClientKeys;
 import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.8 {
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+//?}
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.network.PacketDistributor;
 
 /** Forge's way into {@link BulkMineClient}. Only touched on the client. */
@@ -18,7 +21,7 @@ final class ForgeClient {
 	private ForgeClient() {
 	}
 
-	static void init() {
+	static void init(final FMLJavaModLoadingContext context) {
 		ClientPlatform.install(new ClientPlatform() {
 			@Override
 			public boolean canSendToggle() {
@@ -32,9 +35,19 @@ final class ForgeClient {
 			}
 		});
 
+		// Mod-bus events before 1.21.9; the game's own bus after. 1.21.6 and
+		// 1.21.7 have no HUD event at all: mixin/forgehud draws the line there.
+		//? if >=1.21.9 {
 		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(ClientKeys.TOGGLE));
 		AddGuiOverlayLayersEvent.BUS.addListener(event ->
 				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
+		//?} else {
+		/*RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener(event -> event.register(ClientKeys.TOGGLE));
+		*///?}
+		//? if >=1.21.8 <1.21.9 {
+		/*AddGuiOverlayLayersEvent.getBus(context.getModBusGroup()).addListener(event ->
+				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
+		*///?}
 		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> BulkMineClient.onClientTick(Minecraft.getInstance()));
 		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> BulkMineClient.onDisconnect());
 	}

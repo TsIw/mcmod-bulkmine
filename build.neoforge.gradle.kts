@@ -22,7 +22,7 @@ base.archivesName = prop("mod.id")
 // Only this loader's half of src/main/java/.../platform is compiled.
 sourceSets.main {
 	java {
-		exclude("**/platform/fabric/**", "**/platform/forge/**")
+		exclude("**/platform/fabric/**", "**/platform/forge/**", "**/mixin/forgehud/**")
 	}
 }
 
@@ -83,9 +83,10 @@ tasks.processResources {
 		"version" to version.toString(),
 		"minecraft" to prop("mod.mc_compat"),
 		"neoforge" to prop("deps.neoforge-range"),
+		"client_mixins" to "",
 	)
 	inputs.properties(expansions)
-	filesMatching("META-INF/neoforge.mods.toml") {
+	filesMatching(listOf("META-INF/neoforge.mods.toml", "bulkmine.mixins.json")) {
 		expand(expansions)
 	}
 	exclude("fabric.mod.json", "META-INF/mods.toml")
