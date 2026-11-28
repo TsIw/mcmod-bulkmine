@@ -348,6 +348,7 @@ build.bat
 | `bash tools/testall.sh [ノード...]` | サーバーテスト。既定で10並列（`SERVERS=4` などで変更） |
 | `bash tools/testall.sh --client [ノード...]` | クライアントテスト。既定で6並列（`CLIENTS=` で変更）。Minecraft のウィンドウが開く |
 | `bash tools/buildall.sh [ノード...]` | jar のビルドと `dist/` への収集だけ |
+| `python tools/curseforge_upload.py [--check \| --upload] [--only 文字列]` | `dist/<バージョン>/` の jar を CurseForge に上げる。引数なしは一覧表示だけ。`--check` はタグの照合だけ。環境変数 `CURSEFORGE_TOKEN`・`CURSEFORGE_PROJECT_ID` が必要。Changelog は `curseforge/changelog.md` |
 
 結果は `build/testall/` の `summary.txt`・`client-summary.txt` と、各ノードの `versions/<ノード>/build/bulkmine-tests.xml`（JUnit 形式）に出ます。
 
