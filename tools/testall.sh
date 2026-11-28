@@ -42,13 +42,17 @@ for node in "${nodes[@]}"; do
 		log="build/testall/$node-client.log"
 		case "$node" in
 			*-fabric)
-				# Fabric's client test API fails the run itself.
+				# Fabric's client test API fails the run itself; before 1.21.4
+				# ClientDriver runs it and writes its result file instead.
 				shots="versions/$node/run/screenshots"
-				rm -rf "$shots"
+				result="versions/$node/build/bulkmine-client.txt"
+				rm -rf "$shots" "$result"
 				timeout 1800 ./gradlew ":$node:runClientGametest" --console=plain > "$log" 2>&1
 				code=$?
 				count=$(ls "$shots" 2>/dev/null | wc -l)
-				if [ $code -eq 0 ]; then
+				if [ -f "$result" ]; then
+					line="$node client: $(cat "$result")"
+				elif [ $code -eq 0 ]; then
 					line="$node client: PASS, $count screenshots"
 				else
 					line="$node client: FAIL (gradle exit $code) -- see $log"

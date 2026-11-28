@@ -34,6 +34,14 @@ mod.mc_compat = "26.2"
 deps.fabric-api = "0.163.0+26.3"
 mod.mc_compat = "26.3"
 
+[fabric."1.21.2"]
+deps.fabric-api = "0.106.1+1.21.2"
+mod.mc_compat = "1.21.2"
+
+[fabric."1.21.3"]
+deps.fabric-api = "0.114.1+1.21.3"
+mod.mc_compat = "1.21.3"
+
 [fabric."1.21.4"]
 deps.fabric-api = "0.119.4+1.21.4"
 mod.mc_compat = "1.21.4"
@@ -67,6 +75,16 @@ deps.fabric-api = "0.141.6+1.21.11"
 mod.mc_compat = "1.21.11"
 
 # ---------------------------------------------------------------- NeoForge
+
+[neoforge."1.21.2"]
+deps.neoforge = "21.2.1-beta"
+deps.neoforge-range = "[21.2,21.3)"
+mod.mc_compat = "[1.21.2]"
+
+[neoforge."1.21.3"]
+deps.neoforge = "21.3.100"
+deps.neoforge-range = "[21.3,21.4)"
+mod.mc_compat = "[1.21.3]"
 
 [neoforge."1.21.4"]
 deps.neoforge = "21.4.161"
@@ -134,6 +152,12 @@ deps.neoforge-range = "[26.3,26.4)"
 mod.mc_compat = "[26.3]"
 
 # ------------------------------------------------------------------- Forge
+
+[forge."1.21.3"]
+deps.forge = "53.1.16"
+deps.forge-range = "[53,54)"
+deps.pack-format = "57"
+mod.mc_compat = "[1.21.3]"
 
 [forge."1.21.4"]
 deps.forge = "54.1.22"

@@ -26,11 +26,18 @@ sourceSets.main {
 	}
 }
 
+val clientTestApi = stonecutter.eval(minecraft, ">=1.21.4")
+
 val gametest: SourceSet = sourceSets.create("gametest") {
 	compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
 	runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
 	java {
 		exclude("**/test/neoforge/**", "**/test/forge/**")
+		// Fabric's client test API starts at 1.21.4; older versions are
+		// driven by ClientDriver instead (see the clientGametest run).
+		if (!clientTestApi) {
+			exclude("**/test/fabric/ClientSmokeTest.java")
+		}
 	}
 }
 
@@ -69,7 +76,11 @@ loom {
 			client()
 			configName = "Client Game Test"
 			source(gametest)
-			vmArg("-Dfabric.client.gametest")
+			if (clientTestApi) {
+				vmArg("-Dfabric.client.gametest")
+			} else {
+				vmArg("-Dbulkmine.clienttest=${layout.buildDirectory.get().asFile}/bulkmine-client.txt")
+			}
 		}
 
 		// Measures how much of a grown tree a swing leaves, over many seeds:
