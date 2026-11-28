@@ -46,3 +46,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Logs the Forge and NeoForge installers leave in the folder they run from.
+*installer.jar.log
