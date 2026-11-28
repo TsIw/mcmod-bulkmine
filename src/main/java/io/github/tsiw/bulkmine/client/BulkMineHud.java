@@ -13,7 +13,10 @@ import java.lang.reflect.Method;
 import java.util.function.Predicate;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Gui;
+//? if >=1.21.6 {
 import org.joml.Matrix3x2fStack;
+//?} else
+/*import com.mojang.blaze3d.vertex.PoseStack;*/
 
 /**
  * One small line of text in a corner, always on, saying what the toggle is
@@ -132,14 +135,24 @@ public final class BulkMineHud {
 			default -> graphics.guiHeight() - MARGIN - height;
 		};
 
+		// A 2D matrix from 1.21.6; the 3D pose stack before.
+		//? if >=1.21.6 {
 		Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
 		pose.scale(SCALE, SCALE);
+		//?} else {
+		/*PoseStack pose = graphics.pose();
+		pose.pushPose();
+		pose.scale(SCALE, SCALE, 1.0F);
+		*///?}
 		//? if >=26.1 {
 		graphics.text(minecraft.font, text, Math.round(x / SCALE), Math.round(y / SCALE), colour, true);
 		//?} else
 		/*graphics.drawString(minecraft.font, text, Math.round(x / SCALE), Math.round(y / SCALE), colour, true);*/
+		//? if >=1.21.6 {
 		pose.popMatrix();
+		//?} else
+		/*pose.popPose();*/
 		drawn++;
 	}
 }

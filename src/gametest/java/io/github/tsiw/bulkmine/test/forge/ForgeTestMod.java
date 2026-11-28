@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -28,18 +29,34 @@ public class ForgeTestMod {
 	}
 
 	public ForgeTestMod(final FMLJavaModLoadingContext context) {
+		//? if >=1.21.6 {
 		FUNCTIONS.register(context.getModBusGroup());
+		//?} else
+		/*FUNCTIONS.register(context.getModEventBus());*/
 
 		// The claim plugin stand-in some tests break against.
+		//? if >=1.21.6 {
 		BlockEvent.BreakEvent.BUS.addListener(
 				(Predicate<BlockEvent.BreakEvent>) event -> BulkMineGameTests.Guard.vetoes(event.getPos()));
+		//?} else {
+		/*MinecraftForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+			if (BulkMineGameTests.Guard.vetoes(event.getPos())) {
+				event.setCanceled(true);
+			}
+		});
+		*///?}
 
 		// Forge 1.21.6 and 1.21.7 start an ordinary server for the game test
 		// run, which never runs a test. There the test is started by command
 		// once the server is up, and TestHost stops the server after it.
 		if (Boolean.getBoolean("bulkmine.test.byCommand")) {
+			//? if >=1.21.6 {
 			ServerStartedEvent.BUS.addListener(event -> event.getServer().getCommands().performPrefixedCommand(
 					event.getServer().createCommandSourceStack(), "test run bulkmine_gametest:all_tests"));
+			//?} else {
+			/*MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) -> event.getServer().getCommands().performPrefixedCommand(
+					event.getServer().createCommandSourceStack(), "test run bulkmine_gametest:all_tests"));
+			*///?}
 		}
 
 		if (FMLEnvironment.dist.isClient()) {

@@ -14,7 +14,10 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;*/
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+//? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//?} else
+/*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;*/
 
 /** Fabric's way into {@link BulkMineClient}. */
 public class FabricClientEntrypoint implements ClientModInitializer {
@@ -41,6 +44,9 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 		//?} else
 		/*KeyBindingHelper.registerKeyBinding(ClientKeys.TOGGLE);*/
 		ClientTickEvents.END_CLIENT_TICK.register(BulkMineClient::onClientTick);
+		//? if >=1.21.6 {
 		HudElementRegistry.addLast(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics));
+		//?} else
+		/*HudRenderCallback.EVENT.register((graphics, deltaTracker) -> BulkMineHud.render(graphics));*/
 	}
 }

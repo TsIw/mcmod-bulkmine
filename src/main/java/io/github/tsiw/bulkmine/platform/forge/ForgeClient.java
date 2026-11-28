@@ -7,9 +7,10 @@ import io.github.tsiw.bulkmine.client.ClientKeys;
 import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.8 {
+//? if <1.21.6 || >=1.21.8 {
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 //?}
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -41,15 +42,23 @@ final class ForgeClient {
 		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(ClientKeys.TOGGLE));
 		AddGuiOverlayLayersEvent.BUS.addListener(event ->
 				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
-		//?} else {
+		//?} else if >=1.21.6 {
 		/*RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener(event -> event.register(ClientKeys.TOGGLE));
 		*///?}
 		//? if >=1.21.8 <1.21.9 {
 		/*AddGuiOverlayLayersEvent.getBus(context.getModBusGroup()).addListener(event ->
 				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
 		*///?}
+		//? if >=1.21.6 {
 		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> BulkMineClient.onClientTick(Minecraft.getInstance()));
 		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> BulkMineClient.onDisconnect());
+		//?} else {
+		/*context.getModEventBus().addListener((RegisterKeyMappingsEvent event) -> event.register(ClientKeys.TOGGLE));
+		context.getModEventBus().addListener((AddGuiOverlayLayersEvent event) ->
+				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
+		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> BulkMineClient.onClientTick(Minecraft.getInstance()));
+		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BulkMineClient.onDisconnect());
+		*///?}
 	}
 
 	static void onState(final BulkMinePayloads.State message) {
