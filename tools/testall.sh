@@ -77,7 +77,7 @@ for node in "${nodes[@]}"; do
 	report="versions/$node/build/bulkmine-tests.xml"
 	rm -f "$report"
 	log="build/testall/$node.log"
-	timeout 1800 ./gradlew ":$node:$(task_for "$node")" --console=plain > "$log" 2>&1
+	timeout 900 ./gradlew ":$node:$(task_for "$node")" --console=plain > "$log" 2>&1
 	code=$?
 	if [ -f "$report" ]; then
 		tests=$(grep -o 'tests="[0-9]*"' "$report" | head -1 | tr -dc 0-9)

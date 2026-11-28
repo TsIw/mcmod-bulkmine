@@ -843,6 +843,13 @@ public class BulkMineGameTests {
 		// is what both vanilla and this mod actually test against.
 		player.getAbilities().instabuild = false;
 		player.onUpdateAbilities();
+		// Before 1.21.5 the game decides drops and tool wear by the game
+		// mode instead, which the mock player starts in creative.
+		//? if <1.21.5 {
+		/*player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.getAbilities().instabuild = false;
+		player.onUpdateAbilities();
+		*///?}
 
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item));
 		PlayerSettings.setEnabled(player, true);

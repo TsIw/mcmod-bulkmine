@@ -21,18 +21,22 @@ import net.minecraftforge.registries.DeferredRegister;
  */
 @Mod("bulkmine_gametest")
 public class ForgeTestMod {
+	//? if >=1.21.5 {
 	private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
 			DeferredRegister.create(Registries.TEST_FUNCTION, "bulkmine_gametest");
 
 	static {
 		FUNCTIONS.register("all_tests", () -> helper -> new TestHost().allTests(helper));
 	}
+	//?}
 
 	public ForgeTestMod(final FMLJavaModLoadingContext context) {
 		//? if >=1.21.6 {
 		FUNCTIONS.register(context.getModBusGroup());
-		//?} else
-		/*FUNCTIONS.register(context.getModEventBus());*/
+		//?} else if >=1.21.5 {
+		/*FUNCTIONS.register(context.getModEventBus());
+		*///?}
+		// Before 1.21.5 Forge finds TestHost by its @GameTestHolder.
 
 		// The claim plugin stand-in some tests break against.
 		//? if >=1.21.6 {

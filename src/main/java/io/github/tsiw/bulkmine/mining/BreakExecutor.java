@@ -53,7 +53,10 @@ public final class BreakExecutor {
 		BulkMineConfig.Server config = ConfigManager.get().server;
 		// The same predicate vanilla's own destroy path uses to decide whether
 		// a break yields anything -- creative players get neither drops nor wear.
+		//? if >=1.21.5 {
 		boolean noDrops = player.preventsBlockDrops();
+		//?} else
+		/*boolean noDrops = player.gameMode.isCreative(); // what the game itself checks before 1.21.5*/
 		int floor = durabilityFloor(player, tool);
 		// Read before the sweep moves the damage value: once it has, the floor
 		// is no longer comparable against what is left.

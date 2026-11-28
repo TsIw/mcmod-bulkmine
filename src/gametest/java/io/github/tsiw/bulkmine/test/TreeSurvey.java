@@ -218,7 +218,10 @@ public class TreeSurvey {
 				canopy.add(entry.getKey());
 			} else if (group.isRoot(state)) {
 				roots.add(entry.getKey());
+			//? if >=1.21.5 {
 			} else if (entry.getKey().getY() >= base.getY() && !state.is(Blocks.LEAF_LITTER)) {
+			//?} else
+			/*} else if (entry.getKey().getY() >= base.getY()) {*/
 				// Soil the tree turned to dirt or podzol is not part of it, nor
 				// the litter it scattered on the ground.
 				other.add(entry.getKey());

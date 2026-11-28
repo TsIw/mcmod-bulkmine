@@ -5,10 +5,12 @@ import io.github.tsiw.bulkmine.test.TestHost;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if >=1.21.5 {
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.IEventBus;
@@ -26,16 +28,21 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class NeoForgeTestMod {
 	private static final String ID = "bulkmine_gametest";
 
+	//? if >=1.21.5 {
 	private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
 			DeferredRegister.create(Registries.TEST_FUNCTION, ID);
 
 	static {
 		FUNCTIONS.register("all_tests", () -> helper -> new TestHost().allTests(helper));
 	}
+	//?}
 
 	public NeoForgeTestMod(final IEventBus modBus) {
+		//? if >=1.21.5 {
 		FUNCTIONS.register(modBus);
 		modBus.addListener(NeoForgeTestMod::registerTests);
+		//?}
+		// Before 1.21.5 NeoForge finds TestHost by its @GameTestHolder.
 
 		// The claim plugin stand-in some tests break against.
 		//? if >=26.1.2 {
@@ -48,6 +55,7 @@ public class NeoForgeTestMod {
 		});
 	}
 
+	//? if >=1.21.5 {
 	private static void registerTests(final RegisterGameTestsEvent event) {
 		//? if >=26.1 {
 		Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(Identifier.fromNamespaceAndPath(ID, "default"));
@@ -58,4 +66,5 @@ public class NeoForgeTestMod {
 		event.registerTest(Identifier.fromNamespaceAndPath(ID, "all_tests"), new FunctionGameTestInstance(function,
 				new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 20, 0, true)));
 	}
+	//?}
 }
