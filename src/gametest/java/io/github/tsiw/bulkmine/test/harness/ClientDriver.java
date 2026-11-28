@@ -17,6 +17,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -46,7 +47,8 @@ public final class ClientDriver {
 	private static final String PROPERTY = "bulkmine.clienttest";
 	/** Long enough to make a world on a slow machine; a hang fails instead. */
 	private static final int TIMEOUT_TICKS = 20 * 60 * 5;
-	private static final int STEP_TICKS = 100;
+	/** A round trip to the server, with room for a machine busy with other clients. */
+	private static final int STEP_TICKS = 200;
 
 	private record Step(String what, BooleanSupplier until, Runnable action) {
 	}
@@ -70,8 +72,16 @@ public final class ClientDriver {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (steps == null) {
 			steps = plan(minecraft);
+			// Several test clients run side by side and only one window has
+			// the focus; the rest would pause their world and stall.
+			minecraft.options.pauseOnLostFocus = false;
 		}
 		try {
+			// A stray Escape (or a click outside the window) opens the pause
+			// menu, which stops a single-player world. Close it and go on.
+			if (index >= 3 && screen(minecraft) instanceof PauseScreen) {
+				setScreen(minecraft, null);
+			}
 			if (++total > TIMEOUT_TICKS) {
 				throw new AssertionError("gave up after " + TIMEOUT_TICKS + " ticks, on screen " + screenName(minecraft));
 			}

@@ -78,6 +78,7 @@ loom {
 			source(gametest)
 			if (clientTestApi) {
 				vmArg("-Dfabric.client.gametest")
+				vmArg("-Dbulkmine.clienttest.result=${layout.buildDirectory.get().asFile}/bulkmine-client.txt")
 			} else {
 				vmArg("-Dbulkmine.clienttest=${layout.buildDirectory.get().asFile}/bulkmine-client.txt")
 			}

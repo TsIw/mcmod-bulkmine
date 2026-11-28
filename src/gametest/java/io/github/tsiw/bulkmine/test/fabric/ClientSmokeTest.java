@@ -16,6 +16,36 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class ClientSmokeTest implements FabricClientGameTest {
 	@Override
 	public void runTest(final ClientGameTestContext context) {
+		try {
+			run(context);
+			report("PASS");
+		} catch (RuntimeException | Error e) {
+			report("FAIL " + e);
+			throw e;
+		}
+	}
+
+	/**
+	 * Writes PASS or FAIL to the file -Dbulkmine.clienttest.result names, as
+	 * ClientDriver does, so tools/testall.sh can run several clients from one
+	 * Gradle call and still tell them apart.
+	 */
+	private static void report(final String result) {
+		String path = System.getProperty("bulkmine.clienttest.result");
+		if (path == null) {
+			return;
+		}
+		try {
+			java.nio.file.Files.writeString(java.nio.file.Path.of(path), result + System.lineSeparator());
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	private static void run(final ClientGameTestContext context) {
+		// Several test clients run side by side and only one window has the
+		// focus; the rest would pause their world and stall.
+		context.runOnClient(minecraft -> minecraft.options.pauseOnLostFocus = false);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			// Waited for this way rather than through the test API's level
 			// context, which Fabric API renamed between 26.x versions.
