@@ -26,7 +26,10 @@ final class NeoForgePlatform implements Platform {
 
 	@Override
 	public boolean isShears(final ItemStack stack) {
+		//? if >=1.21 {
 		return stack.is(Tags.Items.TOOLS_SHEAR);
+		//?} else
+		/*return stack.is(Tags.Items.TOOLS_SHEARS);*/
 	}
 
 	/**

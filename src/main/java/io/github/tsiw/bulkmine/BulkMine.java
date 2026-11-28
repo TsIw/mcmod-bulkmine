@@ -11,10 +11,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-//? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
-//?} else
-/*import net.minecraft.resources.ResourceLocation;*/
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,13 +73,10 @@ public final class BulkMine {
 		BulkMineCommand.register(dispatcher, context);
 	}
 
-	//? if >=1.21.11 {
 	public static Identifier id(final String path) {
+		//? if >=1.21 {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+		//?} else
+		/*return new Identifier(MOD_ID, path);*/
 	}
-	//?} else {
-	/*public static ResourceLocation id(final String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
-	}
-	*///?}
 }

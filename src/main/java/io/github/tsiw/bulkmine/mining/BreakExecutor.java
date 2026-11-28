@@ -295,8 +295,15 @@ public final class BreakExecutor {
 
 		// Goes through hurtAndBreak rather than setDamageValue so Unbreaking
 		// still gets its say, on top of the roll above.
+		//? if >=1.21 {
 		held.hurtAndBreak(amount, level, player, item -> {
 		});
+		//?} else if >=1.20.5 {
+		/*held.hurtAndBreak(amount, level.getRandom(), player, () -> {
+		});
+		*///?} else {
+		/*held.hurtAndBreak(amount, player, broken -> broken.broadcastBreakEvent(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
+		*///?}
 		return true;
 	}
 

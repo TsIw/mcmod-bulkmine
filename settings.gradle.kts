@@ -24,7 +24,7 @@ stonecutter {
 		fun target(minecraft: String, vararg loaders: String) =
 			loaders.forEach { version("$minecraft-$it", minecraft).buildscript = "build.$it.gradle.kts" }
 
-		for (minecraft in listOf("1.21", "1.21.1")) {
+		for (minecraft in listOf("1.20.6", "1.21", "1.21.1")) {
 			target(minecraft, "fabric", "neoforge", "forge")
 		}
 		// Forge never had a 1.21.2 release.

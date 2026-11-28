@@ -22,7 +22,10 @@ final class FabricPlatform implements Platform {
 
 	@Override
 	public boolean isShears(final ItemStack stack) {
+		//? if >=1.21 {
 		return stack.is(ConventionalItemTags.SHEAR_TOOLS);
+		//?} else
+		/*return stack.is(ConventionalItemTags.SHEARS_TOOLS);*/
 	}
 
 	/**

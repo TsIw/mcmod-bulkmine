@@ -7,7 +7,7 @@ import io.github.tsiw.bulkmine.client.ClientKeys;
 import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.1 <1.21.6 || >=1.21.8 {
+//? if >=1.20.6 <1.21 || >=1.21.1 <1.21.6 || >=1.21.8 {
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 //?}
 import net.minecraftforge.common.MinecraftForge;
@@ -57,7 +57,7 @@ final class ForgeClient {
 		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> BulkMineClient.onClientTick(Minecraft.getInstance()));
 		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> BulkMineClient.onDisconnect());
 		*///?}
-		//? if >=1.21.1 <1.21.6 {
+		//? if >=1.20.6 <1.21 || >=1.21.1 <1.21.6 {
 		/*context.getModEventBus().addListener((AddGuiOverlayLayersEvent event) ->
 				event.getLayeredDraw().add(BulkMine.id("status"), (graphics, deltaTracker) -> BulkMineHud.render(graphics)));
 		*///?}
