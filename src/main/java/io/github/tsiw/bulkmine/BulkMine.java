@@ -3,60 +3,78 @@ package io.github.tsiw.bulkmine;
 import io.github.tsiw.bulkmine.command.BulkMineCommand;
 import io.github.tsiw.bulkmine.config.ConfigManager;
 import io.github.tsiw.bulkmine.mining.BreakHandler;
-import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.registry.ToolRegistry;
 import io.github.tsiw.bulkmine.state.PlayerSettings;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+//? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
+//?} else
+/*import net.minecraft.resources.ResourceLocation;*/
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class BulkMine implements ModInitializer {
+/**
+ * The mod's life cycle, shared by every loader. Each loader's entry point
+ * installs its {@link io.github.tsiw.bulkmine.platform.Platform}, calls
+ * {@link #init()}, and forwards the events below from its own event system.
+ */
+public final class BulkMine {
+	private BulkMine() {
+	}
+
 	public static final String MOD_ID = "bulkmine";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	@Override
-	public void onInitialize() {
+	public static void init() {
 		ConfigManager.load();
-		// Must happen here: the attachment types have to exist before the
-		// server reads anyone's player data.
-		PlayerSettings.init();
-
-		// Resolving the config's item and block ids has to wait for the
-		// registries to be populated. Doing it here would race other mods'
-		// initialisers, which silently dropped their tools on every restart.
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-			ToolRegistry.reload(ConfigManager.get());
-			BlockWhitelist.reload(ConfigManager.get());
-		});
-
-		PayloadTypeRegistry.serverboundPlay().register(
-				BulkMinePayloads.ToggleRequest.TYPE, BulkMinePayloads.ToggleRequest.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(
-				BulkMinePayloads.State.TYPE, BulkMinePayloads.State.CODEC);
-
-		ServerPlayNetworking.registerGlobalReceiver(
-				BulkMinePayloads.ToggleRequest.TYPE,
-				(payload, context) -> PlayerSettings.cycle(context.player()));
-
-		// Tell a joining client where it stands, so the HUD is right immediately.
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> PlayerSettings.sync(handler.getPlayer()));
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BreakHandler.forget(handler.getPlayer()));
-
-		BreakHandler.register();
-		CommandRegistrationCallback.EVENT.register(
-				(dispatcher, build, environment) -> BulkMineCommand.register(dispatcher, build));
-
 		LOGGER.info("BulkMine ready");
 	}
 
-	public static Identifier id(String path) {
+	/**
+	 * Resolving the config's item and block ids has to wait for the
+	 * registries to be populated. Doing it at mod init would race other mods'
+	 * initialisers, which silently dropped their tools on every restart.
+	 */
+	public static void onServerStarting(final MinecraftServer server) {
+		ToolRegistry.reload(ConfigManager.get());
+		BlockWhitelist.reload(ConfigManager.get());
+		PlayerSettings.open(server);
+	}
+
+	public static void onServerStopped(final MinecraftServer server) {
+		PlayerSettings.close();
+	}
+
+	/** Tell a joining client where it stands, so the HUD is right immediately. */
+	public static void onPlayerJoin(final ServerPlayer player) {
+		PlayerSettings.sync(player);
+	}
+
+	public static void onPlayerLeave(final ServerPlayer player) {
+		BreakHandler.forget(player);
+	}
+
+	public static void onToggleRequest(final ServerPlayer player) {
+		PlayerSettings.cycle(player);
+	}
+
+	public static void registerCommands(
+			final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+		BulkMineCommand.register(dispatcher, context);
+	}
+
+	//? if >=1.21.11 {
+	public static Identifier id(final String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
+	//?} else {
+	/*public static ResourceLocation id(final String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	}
+	*///?}
 }

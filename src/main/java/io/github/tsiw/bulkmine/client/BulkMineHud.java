@@ -2,8 +2,6 @@ package io.github.tsiw.bulkmine.client;
 
 import io.github.tsiw.bulkmine.Colours;
 import io.github.tsiw.bulkmine.config.ConfigManager;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -16,9 +14,13 @@ import org.joml.Matrix3x2fStack;
 
 /**
  * One small line of text in a corner, always on, saying what the toggle is
- * doing and at what size. Text only -- no textures, no icons.
+ * doing and at what size. Text only -- no textures, no icons. Each loader
+ * calls {@link #render} from its own HUD hook.
  */
-public final class BulkMineHud implements HudElement {
+public final class BulkMineHud {
+	private BulkMineHud() {
+	}
+
 	/** Small enough to stay out of the way, large enough to still read. */
 	private static final float SCALE = 0.6F;
 	private static final int MARGIN = 4;
@@ -31,16 +33,12 @@ public final class BulkMineHud implements HudElement {
 
 	/**
 	 * Whether F1 has hidden the HUD. 26.1 kept that in {@code Options.hideGui};
-	 * 26.2 moved it to {@code Gui.hud}. The one jar runs on both, so it looks
-	 * for whichever this game has, once, rather than naming either: a jar
-	 * that names a field the game lacks fails the moment it draws.
+	 * 26.2 moved it to {@code Gui.hud}. A jar built for one patch release may
+	 * be run on another, so it looks for whichever this game has, once,
+	 * rather than naming either: a jar that names a field the game lacks
+	 * fails the moment it draws.
 	 */
 	private static final Predicate<Minecraft> GUI_HIDDEN = findGuiHidden();
-
-	/** Whether F1 has hidden the HUD, on whichever 26.x this is. */
-	public static boolean guiHidden(final Minecraft minecraft) {
-		return GUI_HIDDEN.test(minecraft);
-	}
 
 	private static Predicate<Minecraft> findGuiHidden() {
 		try {
@@ -70,8 +68,27 @@ public final class BulkMineHud implements HudElement {
 		}
 	}
 
-	@Override
-	public void extractRenderState(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+	/**
+	 * Whether F1 has hidden the HUD, on whichever game this is. Before 26.1 the
+	 * game is obfuscated when played, so looking fields up by name would miss;
+	 * those builds name the option directly, as it never moved there.
+	 */
+	public static boolean guiHidden(final Minecraft minecraft) {
+		//? if >=26.1 {
+		return GUI_HIDDEN.test(minecraft);
+		//?} else {
+		/*return minecraft.options.hideGui;
+		*///?}
+	}
+
+	/** Frames that drew the line; the client tests read it. */
+	private static int drawn;
+
+	public static int timesDrawn() {
+		return drawn;
+	}
+
+	public static void render(final GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null) {
 			return;
@@ -114,5 +131,6 @@ public final class BulkMineHud implements HudElement {
 		pose.scale(SCALE, SCALE);
 		graphics.text(minecraft.font, text, Math.round(x / SCALE), Math.round(y / SCALE), colour, true);
 		pose.popMatrix();
+		drawn++;
 	}
 }

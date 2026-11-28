@@ -1,0 +1,48 @@
+package io.github.tsiw.bulkmine.platform.fabric;
+
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
+import io.github.tsiw.bulkmine.platform.Platform;
+import java.nio.file.Path;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+final class FabricPlatform implements Platform {
+	@Override
+	public Path configDir() {
+		return FabricLoader.getInstance().getConfigDir();
+	}
+
+	@Override
+	public boolean isShears(final ItemStack stack) {
+		return stack.is(ConventionalItemTags.SHEAR_TOOLS);
+	}
+
+	/**
+	 * Fires the same event an ordinary break does. Never AFTER for these: the
+	 * re-entry guard in BreakHandler would ignore it anyway.
+	 */
+	@Override
+	public boolean mayBreak(
+			final ServerLevel level, final ServerPlayer player, final BlockPos pos,
+			final BlockState state, final BlockEntity blockEntity) {
+		return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, blockEntity);
+	}
+
+	@Override
+	public boolean canSendState(final ServerPlayer player) {
+		return ServerPlayNetworking.canSend(player, BulkMinePayloads.State.TYPE);
+	}
+
+	@Override
+	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
+		ServerPlayNetworking.send(player, new BulkMinePayloads.State(enabled, cubeSize));
+	}
+}

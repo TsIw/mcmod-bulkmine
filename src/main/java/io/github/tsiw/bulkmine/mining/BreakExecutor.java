@@ -5,7 +5,7 @@ import io.github.tsiw.bulkmine.Colours;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
 import io.github.tsiw.bulkmine.config.ConfigManager;
 import java.util.List;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import io.github.tsiw.bulkmine.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -77,9 +77,8 @@ public final class BreakExecutor {
 			BlockEntity blockEntity = level.getBlockEntity(pos);
 
 			// Give protection mods and claim plugins the same veto they get on
-			// an ordinary break. We never fire AFTER for these: the re-entry
-			// guard in BreakHandler would ignore it anyway.
-			if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, blockEntity)) {
+			// an ordinary break.
+			if (!Platform.get().mayBreak(level, player, pos, state, blockEntity)) {
 				continue;
 			}
 

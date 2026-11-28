@@ -1,4 +1,4 @@
-package io.github.tsiw.bulkmine.test;
+package io.github.tsiw.bulkmine.test.fabric;
 
 import io.github.tsiw.bulkmine.client.BulkMineHud;
 import io.github.tsiw.bulkmine.client.ClientState;

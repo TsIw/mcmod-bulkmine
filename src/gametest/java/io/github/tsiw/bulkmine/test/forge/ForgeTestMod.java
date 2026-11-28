@@ -1,0 +1,40 @@
+package io.github.tsiw.bulkmine.test.forge;
+
+import io.github.tsiw.bulkmine.test.BulkMineGameTests;
+import io.github.tsiw.bulkmine.test.TestHost;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.registries.DeferredRegister;
+
+/**
+ * Registers {@link TestHost}'s one game test with Forge: the function here,
+ * and the test that runs it in data/bulkmine_gametest/test_instance.
+ * Development only.
+ */
+@Mod("bulkmine_gametest")
+public class ForgeTestMod {
+	private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+			DeferredRegister.create(Registries.TEST_FUNCTION, "bulkmine_gametest");
+
+	static {
+		FUNCTIONS.register("all_tests", () -> helper -> new TestHost().allTests(helper));
+	}
+
+	public ForgeTestMod(final FMLJavaModLoadingContext context) {
+		FUNCTIONS.register(context.getModBusGroup());
+
+		// The claim plugin stand-in some tests break against.
+		BlockEvent.BreakEvent.BUS.addListener(
+				(Predicate<BlockEvent.BreakEvent>) event -> BulkMineGameTests.Guard.vetoes(event.getPos()));
+
+		if (FMLEnvironment.dist.isClient()) {
+			ForgeClientTests.init();
+		}
+	}
+}

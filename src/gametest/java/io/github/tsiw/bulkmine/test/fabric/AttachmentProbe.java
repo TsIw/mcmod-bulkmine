@@ -1,12 +1,15 @@
-package io.github.tsiw.bulkmine.test;
+package io.github.tsiw.bulkmine.test.fabric;
 
 import io.github.tsiw.bulkmine.BulkMine;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Watches for the attachment types being registered too late.
+ * Watches for the attachment types that BulkMine 1.3 saved settings in being
+ * registered too late, and lets tests put such settings on a player.
  *
  * <p>They live in a static initialiser, which Java only runs when something
  * first touches the class. Every reference to it in mod init used to be inside
@@ -29,5 +32,25 @@ public final class AttachmentProbe implements ModInitializer {
 				registeredBeforeServerStart =
 						AttachmentRegistryImpl.get(BulkMine.id("enabled")) != null
 								&& AttachmentRegistryImpl.get(BulkMine.id("cube_size")) != null);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T> AttachmentType<T> type(final String name) {
+		return (AttachmentType<T>) AttachmentRegistryImpl.get(BulkMine.id(name));
+	}
+
+	/** Gives the player settings the way BulkMine 1.3 saved them. */
+	public static void attachLegacy(
+			final ServerPlayer player, final boolean enabled, final int cubeSize,
+			final boolean cubeBelow, final boolean treeBelow) {
+		player.setAttached(AttachmentProbe.<Boolean>type("enabled"), enabled);
+		player.setAttached(AttachmentProbe.<Integer>type("cube_size"), cubeSize);
+		player.setAttached(AttachmentProbe.<Boolean>type("cube_below"), cubeBelow);
+		player.setAttached(AttachmentProbe.<Boolean>type("tree_below"), treeBelow);
+	}
+
+	public static boolean hasLegacy(final ServerPlayer player) {
+		return player.hasAttached(type("enabled")) || player.hasAttached(type("cube_size"))
+				|| player.hasAttached(type("cube_below")) || player.hasAttached(type("tree_below"));
 	}
 }

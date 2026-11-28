@@ -1,7 +1,6 @@
 package io.github.tsiw.bulkmine.client;
 
-import io.github.tsiw.bulkmine.net.BulkMinePayloads;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -42,6 +41,6 @@ public final class ClientState {
 		if (Minecraft.getInstance().getConnection() == null) {
 			return false;
 		}
-		return ClientPlayNetworking.canSend(BulkMinePayloads.ToggleRequest.TYPE);
+		return ClientPlatform.get().canSendToggle();
 	}
 }

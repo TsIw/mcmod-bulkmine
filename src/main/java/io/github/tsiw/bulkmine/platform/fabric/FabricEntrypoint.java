@@ -1,0 +1,48 @@
+package io.github.tsiw.bulkmine.platform.fabric;
+
+import io.github.tsiw.bulkmine.BulkMine;
+import io.github.tsiw.bulkmine.mining.BreakHandler;
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
+import io.github.tsiw.bulkmine.platform.Platform;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+/** Fabric's way into {@link BulkMine}. */
+public class FabricEntrypoint implements ModInitializer {
+	@Override
+	public void onInitialize() {
+		Platform.install(new FabricPlatform());
+		BulkMine.init();
+		LegacySettings.init();
+
+		ServerLifecycleEvents.SERVER_STARTING.register(BulkMine::onServerStarting);
+		ServerLifecycleEvents.SERVER_STOPPED.register(BulkMine::onServerStopped);
+
+		PayloadTypeRegistry.serverboundPlay().register(
+				BulkMinePayloads.ToggleRequest.TYPE, BulkMinePayloads.ToggleRequest.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(
+				BulkMinePayloads.State.TYPE, BulkMinePayloads.State.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(
+				BulkMinePayloads.ToggleRequest.TYPE, (payload, context) -> BulkMine.onToggleRequest(context.player()));
+
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			LegacySettings.migrate(handler.getPlayer());
+			BulkMine.onPlayerJoin(handler.getPlayer());
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BulkMine.onPlayerLeave(handler.getPlayer()));
+
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+			BreakHandler.beforeBreak(level, player, pos, state, blockEntity);
+			return true;
+		});
+		PlayerBlockBreakEvents.AFTER.register(BreakHandler::afterBreak);
+
+		CommandRegistrationCallback.EVENT.register(
+				(dispatcher, context, environment) -> BulkMine.registerCommands(dispatcher, context));
+	}
+}

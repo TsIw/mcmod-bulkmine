@@ -7,8 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * The two packets this mod sends. Defined in the common source set because
- * both sides need the types; the handlers themselves stay on their own side.
+ * The two packets this mod sends. The
+ * ids and contents are the same on every loader, so a client and a server
+ * on different loaders still understand each other.
  */
 public final class BulkMinePayloads {
 	private BulkMinePayloads() {

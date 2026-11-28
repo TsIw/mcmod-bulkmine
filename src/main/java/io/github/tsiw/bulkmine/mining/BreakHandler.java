@@ -3,6 +3,7 @@ package io.github.tsiw.bulkmine.mining;
 import io.github.tsiw.bulkmine.Role;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
 import io.github.tsiw.bulkmine.config.ConfigManager;
+import io.github.tsiw.bulkmine.platform.Platform;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist.TreeGroup;
 import io.github.tsiw.bulkmine.registry.ToolRegistry;
@@ -14,8 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,10 +28,12 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Turns one ordinary block break into a bulk break.
  *
- * <p>Hangs off {@link PlayerBlockBreakEvents}: BEFORE only records the tool as
- * it was at that instant, AFTER does the work. Recording matters because by
- * the time AFTER runs vanilla has already spent a point of durability, and a
- * tool on its last point is gone from the player's hand entirely.
+ * <p>Each loader calls {@link #beforeBreak} as a player starts to break a
+ * block and {@link #afterBreak} once it is gone. Before only records the tool
+ * as it was at that instant; after does the work. Recording matters because
+ * by the time a block is gone vanilla has already spent a point of
+ * durability, and a tool on its last point is gone from the player's hand
+ * entirely.
  */
 public final class BreakHandler {
 	private BreakHandler() {
@@ -44,21 +45,15 @@ public final class BreakHandler {
 	/** The main-hand stack as it was before vanilla damaged it, per player. */
 	private static final Map<UUID, ItemStack> TOOL_SNAPSHOTS = new ConcurrentHashMap<>();
 
-	public static void register() {
-		PlayerBlockBreakEvents.BEFORE.register(BreakHandler::rememberTool);
-		PlayerBlockBreakEvents.AFTER.register(BreakHandler::onBlockBroken);
-	}
-
-	private static boolean rememberTool(
+	public static void beforeBreak(
 			final Level level, final Player player, final BlockPos pos,
 			final BlockState state, final BlockEntity blockEntity) {
 		if (!BUSY.get() && player instanceof ServerPlayer serverPlayer) {
 			TOOL_SNAPSHOTS.put(serverPlayer.getUUID(), serverPlayer.getMainHandItem().copy());
 		}
-		return true;
 	}
 
-	private static void onBlockBroken(
+	public static void afterBreak(
 			final Level level, final Player player, final BlockPos pos,
 			final BlockState state, final BlockEntity blockEntity) {
 		if (BUSY.get()) {
@@ -174,7 +169,7 @@ public final class BreakHandler {
 		if (tool.isCorrectToolForDrops(state)) {
 			return true;
 		}
-		return state.is(BlockTags.LEAVES) && tool.is(ConventionalItemTags.SHEAR_TOOLS);
+		return state.is(BlockTags.LEAVES) && Platform.get().isShears(tool);
 	}
 
 	/** Drops the targets this tool would break for nothing. */

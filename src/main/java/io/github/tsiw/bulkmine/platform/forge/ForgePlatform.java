@@ -1,0 +1,47 @@
+package io.github.tsiw.bulkmine.platform.forge;
+
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
+import io.github.tsiw.bulkmine.platform.Platform;
+import java.nio.file.Path;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.common.util.Result;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.network.PacketDistributor;
+
+final class ForgePlatform implements Platform {
+	@Override
+	public Path configDir() {
+		return FMLPaths.CONFIGDIR.get();
+	}
+
+	@Override
+	public boolean isShears(final ItemStack stack) {
+		return stack.is(Tags.Items.TOOLS_SHEAR);
+	}
+
+	/** Posts the same event an ordinary break does, for claim mods to cancel. */
+	@Override
+	public boolean mayBreak(
+			final ServerLevel level, final ServerPlayer player, final BlockPos pos,
+			final BlockState state, final BlockEntity blockEntity) {
+		BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(level, pos, state, player, Result.DEFAULT);
+		return !BlockEvent.BreakEvent.BUS.post(event);
+	}
+
+	@Override
+	public boolean canSendState(final ServerPlayer player) {
+		return ForgeNetwork.CHANNEL.isRemotePresent(player.connection.getConnection());
+	}
+
+	@Override
+	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
+		ForgeNetwork.CHANNEL.send(new BulkMinePayloads.State(enabled, cubeSize), PacketDistributor.PLAYER.with(player));
+	}
+}
