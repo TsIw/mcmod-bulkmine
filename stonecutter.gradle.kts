@@ -10,4 +10,15 @@ stonecutter active "26.2-fabric"
 stonecutter parameters {
 	// The loader is the part of the project name after the dash: 26.2-fabric.
 	constants.match(current.project.substringAfterLast('-'), "fabric", "neoforge", "forge")
+
+	// Whole renames only, and only to names the sources never use: a
+	// replacement also runs backwards on the versions it does not apply to,
+	// so its "new" side must not appear anywhere it could be hit by mistake.
+	replacements {
+		// 1.21.11 renamed ResourceLocation to Identifier.
+		string(current.parsed < "1.21.11") {
+			replace("Identifier", "ResourceLocation")
+			replace("key.identifier()", "key.location()")
+		}
+	}
 }
