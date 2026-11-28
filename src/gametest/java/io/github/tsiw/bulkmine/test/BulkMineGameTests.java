@@ -14,10 +14,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import io.github.tsiw.bulkmine.test.harness.BulkTest;
+import io.github.tsiw.bulkmine.test.harness.TestContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -37,12 +36,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * to the break events, and only the real path gets that ordering right.
  */
 public class BulkMineGameTests {
-	private static final String EMPTY = "fabric-gametest-api-v1:empty";
-
 	// ------------------------------------------------------------ cube shape
 
-	@GameTest(structure = EMPTY)
-	public void cubeLeavesTheLayerBelowIntact(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeLeavesTheLayerBelowIntact(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		fill(helper, origin, 1, Blocks.STONE);
@@ -59,8 +56,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeBelowTakesTheWholeCube(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeBelowTakesTheWholeCube(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		PlayerSettings.setCubeBelow(player, true);
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -79,8 +76,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeBelowAtSizeFiveTakesFiveLayers(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeBelowAtSizeFiveTakesFiveLayers(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		PlayerSettings.setCubeSize(player, 5);
 		PlayerSettings.setCubeBelow(player, true);
@@ -98,8 +95,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeBelowStillLeavesLogs(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeBelowStillLeavesLogs(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.NETHERITE_PICKAXE);
 		registerTool(Items.NETHERITE_PICKAXE, Role.ALL);
 		PlayerSettings.setCubeBelow(player, true);
@@ -116,8 +113,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeBelowStillSkipsWhatTheToolCannotHarvest(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeBelowStillSkipsWhatTheToolCannotHarvest(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.WOODEN_PICKAXE);
 		PlayerSettings.setCubeBelow(player, true);
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -133,8 +130,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void commandsTurnTheBelowSettingsOnAndOff(final GameTestHelper helper) {
+	@BulkTest
+	public void commandsTurnTheBelowSettingsOnAndOff(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		net.minecraft.commands.Commands commands = helper.getLevel().getServer().getCommands();
 
@@ -154,8 +151,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowLeavesTheCubeAsItWas(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowLeavesTheCubeAsItWas(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		PlayerSettings.setTreeBelow(player, true);
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -167,8 +164,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeShapeIsEighteenPositions(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeShapeIsEighteenPositions(final TestContext helper) {
 		List<BlockPos> positions = CubeMiner.collect(BlockPos.ZERO, 3, false);
 		// 3x3x2 minus the origin, which vanilla already broke.
 		helper.assertTrue(positions.size() == 17, "expected 17 extra positions, got " + positions.size());
@@ -180,8 +177,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeSkipsBlocksOffTheWhitelist(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeSkipsBlocksOffTheWhitelist(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		fill(helper, origin, 1, Blocks.STONE);
@@ -195,8 +192,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void pickaxeDoesNotDigDirt(final GameTestHelper helper) {
+	@BulkTest
+	public void pickaxeDoesNotDigDirt(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		fill(helper, origin, 1, Blocks.STONE);
@@ -210,8 +207,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void multiRoleToolCrossesCategories(final GameTestHelper helper) {
+	@BulkTest
+	public void multiRoleToolCrossesCategories(final TestContext helper) {
 		// Stand in for a paxel: one item registered as pickaxe, axe and shovel.
 		// It has to be a pickaxe rather than, say, a hoe, because a real paxel
 		// declares itself correct for all four mineable tags and blocks the
@@ -231,8 +228,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeNeverEatsLogs(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeNeverEatsLogs(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.NETHERITE_PICKAXE);
 		registerTool(Items.NETHERITE_PICKAXE, Role.ALL);
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -250,8 +247,8 @@ public class BulkMineGameTests {
 
 	// --------------------------------------------------------------- felling
 
-	@GameTest(structure = EMPTY)
-	public void fellingGoesUpwardsOnly(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingGoesUpwardsOnly(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 
@@ -271,8 +268,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fellingFollowsDiagonals(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingFollowsDiagonals(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 
@@ -287,8 +284,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fellingIgnoresOtherSpecies(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingIgnoresOtherSpecies(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 
@@ -303,8 +300,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fellingClearsNearbyLeaves(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingClearsNearbyLeaves(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = true;
 		config().leafDistance = 2;
@@ -327,8 +324,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fellingRespectsTheLogCap(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingRespectsTheLogCap(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 		config().maxLogs = 2;
@@ -352,8 +349,8 @@ public class BulkMineGameTests {
 
 	// ------------------------------------------------------- drops, tool wear
 
-	@GameTest(structure = EMPTY)
-	public void dropsLandOnTheOriginWhenAggregated(final GameTestHelper helper) {
+	@BulkTest
+	public void dropsLandOnTheOriginWhenAggregated(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		config().aggregateDrops = true;
 
@@ -362,16 +359,13 @@ public class BulkMineGameTests {
 
 		mine(helper, player, origin);
 
-		// Item entities are not visible until the next tick, so retry rather
-		// than assert immediately.
-		helper.succeedWhen(() -> {
-			helper.assertItemEntityPresent(Items.COBBLESTONE, origin, 1.0);
-			helper.assertItemEntityNotPresent(Items.COBBLESTONE, origin.offset(1, 1, 1), 0.4);
-		});
+		helper.assertItemEntityPresent(Items.COBBLESTONE, origin, 1.0);
+		helper.assertItemEntityNotPresent(Items.COBBLESTONE, origin.offset(1, 1, 1), 0.4);
+		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void toolWithTwoDurabilitySurvivesOnOne(final GameTestHelper helper) {
+	@BulkTest
+	public void toolWithTwoDurabilitySurvivesOnOne(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		ItemStack tool = player.getMainHandItem();
 		// Two points left, far fewer than the 17 blocks about to be broken.
@@ -392,8 +386,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void onlyAToolThatWillSurviveIsWarnedAboutTheLimit(final GameTestHelper helper) {
+	@BulkTest
+	public void onlyAToolThatWillSurviveIsWarnedAboutTheLimit(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		ItemStack tool = player.getMainHandItem();
 
@@ -411,8 +405,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aBadWarningSoundIdDoesNotStopTheSweep(final GameTestHelper helper) {
+	@BulkTest
+	public void aBadWarningSoundIdDoesNotStopTheSweep(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		// A typo in a hand-edited config should cost the player a noise and
 		// nothing else -- this runs on the swing that hits the durability floor.
@@ -430,8 +424,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void toolWithOneDurabilityBreaksButSweepFinishes(final GameTestHelper helper) {
+	@BulkTest
+	public void toolWithOneDurabilityBreaksButSweepFinishes(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		ItemStack tool = player.getMainHandItem();
 		// Its very last point: vanilla spends it on the origin block.
@@ -451,8 +445,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fullDurabilityChanceChargesForEveryBlock(final GameTestHelper helper) {
+	@BulkTest
+	public void fullDurabilityChanceChargesForEveryBlock(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -466,8 +460,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void zeroDurabilityChanceCostsOnlyTheCursorBlock(final GameTestHelper helper) {
+	@BulkTest
+	public void zeroDurabilityChanceCostsOnlyTheCursorBlock(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		config().durabilityChance = 0.0;
 		player.getMainHandItem().setDamageValue(100);
@@ -486,8 +480,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void zeroDurabilityChanceStillLetsTheCursorBlockBreakTheTool(final GameTestHelper helper) {
+	@BulkTest
+	public void zeroDurabilityChanceStillLetsTheCursorBlockBreakTheTool(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		config().durabilityChance = 0.0;
 		ItemStack tool = player.getMainHandItem();
@@ -504,8 +498,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void theToggleKeyStepsThroughTheSizesThenOff(final GameTestHelper helper) {
+	@BulkTest
+	public void theToggleKeyStepsThroughTheSizesThenOff(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		// preparePlayer leaves it on at the server's starting size.
 		helper.assertTrue(PlayerSettings.cubeSize(player) == 3, "expected to start on 3");
@@ -523,8 +517,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void theToggleKeyTurnsOffFromASizeItDoesNotKnow(final GameTestHelper helper) {
+	@BulkTest
+	public void theToggleKeyTurnsOffFromASizeItDoesNotKnow(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		// Set by hand, and not one of the cycle's steps.
 		PlayerSettings.setCubeSize(player, 9);
@@ -538,8 +532,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeSizeIsPerPlayer(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeSizeIsPerPlayer(final TestContext helper) {
 		ServerPlayer small = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		PlayerSettings.setCubeSize(small, 1);
 		BlockPos smallOrigin = new BlockPos(2, 2, 2);
@@ -566,8 +560,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void belowSettingsStartOffAndArePerPlayer(final GameTestHelper helper) {
+	@BulkTest
+	public void belowSettingsStartOffAndArePerPlayer(final TestContext helper) {
 		ServerPlayer first = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		ServerPlayer second = helper.makeMockServerPlayerInLevel();
 		helper.assertTrue(!PlayerSettings.cubeBelow(first) && !PlayerSettings.treeBelow(first),
@@ -582,8 +576,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void blacklistBeatsTheWhitelist(final GameTestHelper helper) {
+	@BulkTest
+	public void blacklistBeatsTheWhitelist(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		config().blocks.blacklist.add("minecraft:diamond_ore");
 		BlockWhitelist.reload(ConfigManager.get());
@@ -601,8 +595,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void removingABlockFromTheConfigStopsItBeingMined(final GameTestHelper helper) {
+	@BulkTest
+	public void removingABlockFromTheConfigStopsItBeingMined(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		// Nothing is hard-coded: dropping the line is enough to exclude it.
 		config().blocks.pickaxe.remove("minecraft:andesite");
@@ -621,8 +615,8 @@ public class BulkMineGameTests {
 
 	// --------------------------------------------------- tool strong enough
 
-	@GameTest(structure = EMPTY)
-	public void tooWeakAToolSkipsTheBlocksItCannotHarvest(final GameTestHelper helper) {
+	@BulkTest
+	public void tooWeakAToolSkipsTheBlocksItCannotHarvest(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.STONE_PICKAXE);
 
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -639,8 +633,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void tooWeakAToolOnTheCursorBlockSweepsNothing(final GameTestHelper helper) {
+	@BulkTest
+	public void tooWeakAToolOnTheCursorBlockSweepsNothing(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.STONE_PICKAXE);
 
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -656,8 +650,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void requireCorrectToolCanBeTurnedOff(final GameTestHelper helper) {
+	@BulkTest
+	public void requireCorrectToolCanBeTurnedOff(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.STONE_PICKAXE);
 		config().requireCorrectTool = false;
 
@@ -672,8 +666,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aStrongEnoughToolStillClearsTheOre(final GameTestHelper helper) {
+	@BulkTest
+	public void aStrongEnoughToolStillClearsTheOre(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.IRON_PICKAXE);
 
 		BlockPos origin = new BlockPos(3, 3, 3);
@@ -689,8 +683,8 @@ public class BulkMineGameTests {
 
 	// ------------------------------------------------------------- gating
 
-	@GameTest(structure = EMPTY)
-	public void nothingHappensWhenToggledOff(final GameTestHelper helper) {
+	@BulkTest
+	public void nothingHappensWhenToggledOff(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		PlayerSettings.setEnabled(player, false);
 
@@ -703,8 +697,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void unregisteredToolDoesNothing(final GameTestHelper helper) {
+	@BulkTest
+	public void unregisteredToolDoesNothing(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.STICK);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		fill(helper, origin, 1, Blocks.STONE);
@@ -715,8 +709,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void protectionVetoIsHonoured(final GameTestHelper helper) {
+	@BulkTest
+	public void protectionVetoIsHonoured(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		BlockPos protectedPos = helper.absolutePos(origin.offset(1, 0, 0));
@@ -736,23 +730,91 @@ public class BulkMineGameTests {
 
 	// ------------------------------------------------------- persisted state
 
-	@GameTest(structure = EMPTY)
-	public void attachmentsExistBeforeAnyPlayerDataIsRead(final GameTestHelper helper) {
-		// Recorded at server start by AttachmentProbe, which is the only moment
-		// this is observable -- see that class for why.
-		helper.assertTrue(AttachmentProbe.registeredBeforeServerStart,
-				"attachment types were not registered during mod init, so saved "
-						+ "per-player settings would be discarded on world load");
+	@BulkTest
+	public void settingsSurviveTheWorldBeingReopened(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
+		PlayerSettings.setCubeSize(player, 7);
+		PlayerSettings.setCubeBelow(player, true);
+		PlayerSettings.setTreeBelow(player, true);
+
+		String saved = savedFile();
+		// Drops everything held in memory and reads the world's file back.
+		PlayerSettings.close();
+		PlayerSettings.open(helper.getLevel().getServer());
+
+		helper.assertTrue(PlayerSettings.isEnabled(player), "enabled was lost (" + player.getUUID() + "; " + saved + ")");
+		helper.assertTrue(PlayerSettings.cubeSize(player) == 7, "cube size was lost: " + PlayerSettings.cubeSize(player));
+		helper.assertTrue(PlayerSettings.cubeBelow(player), "cubeBelow was lost");
+		helper.assertTrue(PlayerSettings.treeBelow(player), "treeBelow was lost");
 		helper.succeed();
 	}
 
+	/** Where the settings file is and whether it exists, for failure messages. */
+	private static String savedFile() {
+		try {
+			java.lang.reflect.Field field = PlayerSettings.class.getDeclaredField("file");
+			field.setAccessible(true);
+			java.nio.file.Path path = (java.nio.file.Path) field.get(null);
+			return path + (path != null && java.nio.file.Files.exists(path)
+					? " exists, " + java.nio.file.Files.size(path) + " bytes" : " missing");
+		} catch (ReflectiveOperationException | java.io.IOException e) {
+			return e.toString();
+		}
+	}
+
+	@BulkTest
+	public void aPlayerWithNothingSavedStartsFromTheDefaults(final TestContext helper) {
+		resetConfig();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+
+		helper.assertTrue(!PlayerSettings.isEnabled(player), "a new player started enabled");
+		helper.assertTrue(PlayerSettings.cubeSize(player) == config().defaultCubeSize, "a new player has a size of their own");
+		helper.assertTrue(!PlayerSettings.cubeBelow(player) && !PlayerSettings.treeBelow(player),
+				"a new player started with a below setting on");
+		helper.succeed();
+	}
+
+	// BulkMine 1.3 only ever ran on 26.x, so only those builds can meet its settings.
+	//? if fabric && >=26.1 {
+	@BulkTest
+	public void legacyAttachmentsExistBeforeAnyPlayerDataIsRead(final TestContext helper) {
+		// Recorded at server start by AttachmentProbe, which is the only moment
+		// this is observable -- see that class for why.
+		helper.assertTrue(io.github.tsiw.bulkmine.test.fabric.AttachmentProbe.registeredBeforeServerStart,
+				"the 1.3 attachment types were not registered during mod init, so "
+						+ "settings saved by 1.3 would be discarded on world load");
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void settingsSavedByOneThreeMoveIntoTheWorldsFile(final TestContext helper) {
+		resetConfig();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		io.github.tsiw.bulkmine.test.fabric.AttachmentProbe.attachLegacy(player, true, 5, false, true);
+
+		io.github.tsiw.bulkmine.platform.fabric.LegacySettings.migrate(player);
+
+		helper.assertTrue(PlayerSettings.isEnabled(player), "enabled was not carried over");
+		helper.assertTrue(PlayerSettings.cubeSize(player) == 5, "cube size was not carried over");
+		helper.assertTrue(!PlayerSettings.cubeBelow(player), "cubeBelow was not carried over");
+		helper.assertTrue(PlayerSettings.treeBelow(player), "treeBelow was not carried over");
+		helper.assertTrue(!io.github.tsiw.bulkmine.test.fabric.AttachmentProbe.hasLegacy(player), "the old values were left on the player");
+
+		// A second join finds nothing to move and changes nothing.
+		PlayerSettings.setCubeSize(player, 3);
+		io.github.tsiw.bulkmine.platform.fabric.LegacySettings.migrate(player);
+		helper.assertTrue(PlayerSettings.cubeSize(player) == 3, "a later join moved stale values back");
+		helper.succeed();
+	}
+	//?}
+
 	// ------------------------------------------------------------ config i/o
 
-	@GameTest(structure = EMPTY)
-	public void shippedDefaultConfigMatchesTheWriter(final GameTestHelper helper) throws IOException {
+	@BulkTest
+	public void shippedDefaultConfigMatchesTheWriter(final TestContext helper) throws IOException {
 		String rendered = ConfigWriter.render(new BulkMineConfig());
 		String shipped;
-		try (InputStream in = BulkMineGameTests.class.getResourceAsStream("/default-config.json")) {
+		try (InputStream in = io.github.tsiw.bulkmine.BulkMine.class.getResourceAsStream("/default-config.json")) {
 			helper.assertTrue(in != null, "default-config.json is missing from the jar");
 			shipped = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		}
@@ -762,8 +824,8 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void writtenConfigKeepsCommentsAndValues(final GameTestHelper helper) {
+	@BulkTest
+	public void writtenConfigKeepsCommentsAndValues(final TestContext helper) {
 		BulkMineConfig config = new BulkMineConfig();
 		config.server.defaultCubeSize = 5;
 		config.server.tools.add(new BulkMineConfig.ToolEntry("example:paxel", List.of("pickaxe", "axe", "shovel")));
@@ -784,10 +846,41 @@ public class BulkMineGameTests {
 		helper.succeed();
 	}
 
+	/**
+	 * One config file is meant to move between every Minecraft version and
+	 * loader. Ids this version does not have -- a block from a newer release,
+	 * another mod's tool -- must be skipped in play but kept in the file, so a
+	 * rewrite here (load, or any /bulkmine edit) does not strip them for the
+	 * version that does have them.
+	 */
+	@BulkTest
+	public void idsThisVersionLacksSurviveARewrite(final TestContext helper) {
+		BulkMineConfig config = new BulkMineConfig();
+		config.server.blocks.pickaxe.add("bulkmine_future:unobtainium");
+		config.server.blocks.blacklist.add("bulkmine_future:glass");
+		config.server.tools.add(new BulkMineConfig.ToolEntry("bulkmine_future:paxel", List.of("pickaxe")));
+		config.server.durabilityWarningSound = "bulkmine_future:block.ding";
+		String written = ConfigWriter.render(config);
+
+		com.google.gson.stream.JsonReader json = new com.google.gson.stream.JsonReader(new java.io.StringReader(written));
+		json.setLenient(true);
+		BulkMineConfig reread = new com.google.gson.Gson().fromJson(
+				com.google.gson.JsonParser.parseReader(json), BulkMineConfig.class);
+		ConfigManager.replace(reread);
+		ToolRegistry.reload(ConfigManager.get());
+		BlockWhitelist.reload(ConfigManager.get());
+
+		helper.assertTrue(ConfigWriter.render(reread).equals(written), "rewriting the file changed it");
+		helper.assertTrue(BlockWhitelist.cubeRolesFor(Blocks.STONE.defaultBlockState()).contains(Role.PICKAXE),
+				"the known entries stopped working");
+		resetConfig();
+		helper.succeed();
+	}
+
 	// ------------------------------------------------------------- plumbing
 
 	/** Fresh defaults plus a toggled-on player holding {@code item}. */
-	static ServerPlayer preparePlayer(final GameTestHelper helper, final net.minecraft.world.item.Item item) {
+	static ServerPlayer preparePlayer(final TestContext helper, final net.minecraft.world.item.Item item) {
 		resetConfig();
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 
@@ -796,6 +889,13 @@ public class BulkMineGameTests {
 		// is what both vanilla and this mod actually test against.
 		player.getAbilities().instabuild = false;
 		player.onUpdateAbilities();
+		// Before 1.21.5 the game decides drops and tool wear by the game
+		// mode instead, which the mock player starts in creative.
+		//? if <1.21.5 {
+		/*player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.getAbilities().instabuild = false;
+		player.onUpdateAbilities();
+		*///?}
 
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(item));
 		PlayerSettings.setEnabled(player, true);
@@ -825,7 +925,7 @@ public class BulkMineGameTests {
 		ToolRegistry.reload(ConfigManager.get());
 	}
 
-	private static void fill(final GameTestHelper helper, final BlockPos centre, final int radius, final Block block) {
+	private static void fill(final TestContext helper, final BlockPos centre, final int radius, final Block block) {
 		for (int dx = -radius; dx <= radius; dx++) {
 			for (int dy = -radius; dy <= radius; dy++) {
 				for (int dz = -radius; dz <= radius; dz++) {
@@ -836,7 +936,7 @@ public class BulkMineGameTests {
 	}
 
 	/** Breaks the block the way the game does, so event ordering is real. */
-	static void mine(final GameTestHelper helper, final ServerPlayer player, final BlockPos relative) {
+	static void mine(final TestContext helper, final ServerPlayer player, final BlockPos relative) {
 		player.gameMode.destroyBlock(helper.absolutePos(relative));
 	}
 
@@ -867,9 +967,17 @@ public class BulkMineGameTests {
 		private Guard() {
 		}
 
+		/** Whether breaking here is refused, the way a claim plugin would refuse it. */
+		public static boolean vetoes(final BlockPos pos) {
+			return protectedPos != null && protectedPos.equals(pos);
+		}
+
+		/** On Forge and NeoForge, the test mod listens for the break event itself. */
 		public static void install() {
-			PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-					protectedPos == null || !protectedPos.equals(pos));
+			//? if fabric {
+			net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register(
+					(level, player, pos, state, blockEntity) -> !vetoes(pos));
+			//?}
 		}
 	}
 

@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "bulkmine_gametest"
+version = "1.0.0"
+displayName = "BulkMine Game Tests"
+description = "Game tests for BulkMine. Development only -- never shipped in the mod jar."
+
+[[dependencies.bulkmine_gametest]]
+modId = "bulkmine"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

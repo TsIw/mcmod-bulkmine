@@ -156,7 +156,10 @@ public final class BulkMineCommand {
 		if (server != null && server.isSingleplayer()) {
 			return true;
 		}
+		//? if >=1.21.11 {
 		return Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+		//?} else
+		/*return source.hasPermission(Commands.LEVEL_GAMEMASTERS);*/
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, String> rolesArgument() {

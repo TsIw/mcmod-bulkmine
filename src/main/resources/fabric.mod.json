@@ -15,16 +15,16 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"io.github.tsiw.bulkmine.BulkMine"
+			"io.github.tsiw.bulkmine.platform.fabric.FabricEntrypoint"
 		],
 		"client": [
-			"io.github.tsiw.bulkmine.client.BulkMineClient"
+			"io.github.tsiw.bulkmine.platform.fabric.FabricClientEntrypoint"
 		]
 	},
 	"depends": {
-		"fabricloader": ">=0.19.3",
-		"minecraft": ">=26.1 <=26.3",
-		"java": ">=25",
+		"fabricloader": ">=${fabric_loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
 		"fabric-api": "*"
 	}
 }

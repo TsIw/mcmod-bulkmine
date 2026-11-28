@@ -8,15 +8,16 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"io.github.tsiw.bulkmine.test.AttachmentProbe"
+			"io.github.tsiw.bulkmine.test.fabric.AttachmentProbe"
 		],
 		"fabric-gametest": [
-			"io.github.tsiw.bulkmine.test.BulkMineGameTests",
-			"io.github.tsiw.bulkmine.test.TreeGameTests",
-			"io.github.tsiw.bulkmine.test.TreeSurvey"
+			"io.github.tsiw.bulkmine.test.TestHost"
+		],
+		"client": [
+			"io.github.tsiw.bulkmine.test.fabric.FabricClientTests"
 		],
 		"fabric-client-gametest": [
-			"io.github.tsiw.bulkmine.test.ClientSmokeTest"
+			"io.github.tsiw.bulkmine.test.fabric.ClientSmokeTest"
 		]
 	},
 	"depends": {

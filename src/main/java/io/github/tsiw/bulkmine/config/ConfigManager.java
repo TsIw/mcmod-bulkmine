@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.tsiw.bulkmine.platform.Platform;
 
 /**
  * Owns the single live {@link BulkMineConfig} and the file behind it.
@@ -31,7 +31,7 @@ public final class ConfigManager {
 	}
 
 	public static Path path() {
-		return FabricLoader.getInstance().getConfigDir().resolve("bulkmine.json");
+		return Platform.get().configDir().resolve("bulkmine.json");
 	}
 
 	/**

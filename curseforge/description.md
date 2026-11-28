@@ -43,8 +43,11 @@ Tools and blocks from other mods can be added with a command.
 
 ### 📦 Installation
 
-- Requires Fabric Loader and **Fabric API**.
-- **On a multiplayer server, the server needs it too.** With the mod on the client only, the readout shows "Unsupported" and nothing happens. In single player there is nothing to worry about.
+- Available for **Fabric, NeoForge and Forge**, Minecraft 1.20 to 26.3. Pick the file for your loader and Minecraft version: each file works on the one version in its name (for example `bulkmine-1.4.0+neoforge-1.21.1.jar`).
+- On Fabric, **Fabric API** is required too.
+- On NeoForge 1.20.1, use the Forge 1.20.1 file.
+- Not available: Forge 1.20.2–1.20.4, and NeoForge 1.20.2 / 1.20.3 / 1.20.5 (short-lived beta releases).
+- **On a multiplayer server, the server needs it too**, for the same loader as the clients. With the mod on the client only, the readout shows "Unsupported" and nothing happens. In single player there is nothing to worry about.
 
 ---
 
@@ -135,8 +138,11 @@ Always in single player; permission level 2 or higher on a server.
 
 ### 📦 導入
 
-- Fabric Loader と **Fabric API が必要**です。
-- **マルチプレイではサーバーにも導入が必要です。** クライアントだけに入れた場合、画面に「非対応」と表示され、機能は動きません。シングルプレイでは気にする必要はありません。
+- **Fabric・NeoForge・Forge** の Minecraft 1.20〜26.3 に対応しています。ローダーと Minecraft のバージョンに合ったファイルを選んでください。各ファイルは名前にあるバージョンでだけ動きます（例：`bulkmine-1.4.0+neoforge-1.21.1.jar`）。
+- Fabric では **Fabric API も必要**です。
+- NeoForge 1.20.1 では、Forge 1.20.1 用のファイルを使ってください。
+- 対応していないもの：Forge 1.20.2〜1.20.4、NeoForge 1.20.2 / 1.20.3 / 1.20.5（短期間のベータ版）。
+- **マルチプレイではサーバーにも導入が必要です。** クライアントと同じローダー用のものを入れてください。クライアントだけに入れた場合、画面に「非対応」と表示され、機能は動きません。シングルプレイでは気にする必要はありません。
 
 ---
 

@@ -12,11 +12,11 @@ import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import io.github.tsiw.bulkmine.test.harness.BulkTest;
+import io.github.tsiw.bulkmine.test.harness.TestContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 /**
  * Tree felling: groups, leaves, roots and placed leaves.
@@ -37,12 +36,10 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
  * those shapes are exactly what went wrong before.
  */
 public class TreeGameTests {
-	private static final String EMPTY = "fabric-gametest-api-v1:empty";
-
 	// ------------------------------------------------------------ groups
 
-	@GameTest(structure = EMPTY)
-	public void aTallTrunkIsFelledToTheTop(final GameTestHelper helper) {
+	@BulkTest
+	public void aTallTrunkIsFelledToTheTop(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 
@@ -59,8 +56,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void fellingLeavesAnotherTreesLeavesAlone(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingLeavesAnotherTreesLeavesAlone(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.OAK_LOG);
@@ -75,8 +72,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aDarkOakNoLongerEatsTheMushroomBesideIt(final GameTestHelper helper) {
+	@BulkTest
+	public void aDarkOakNoLongerEatsTheMushroomBesideIt(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.DARK_OAK_LOG);
@@ -92,8 +89,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void theCustomTreeMixesItsOwnKindsButNoOthers(final GameTestHelper helper) {
+	@BulkTest
+	public void theCustomTreeMixesItsOwnKindsButNoOthers(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().blocks.customTree.logs.add("minecraft:stripped_oak_log");
 		config().blocks.customTree.logs.add("minecraft:stripped_birch_log");
@@ -115,8 +112,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aFileTreeNeverEatsTheCustomTree(final GameTestHelper helper) {
+	@BulkTest
+	public void aFileTreeNeverEatsTheCustomTree(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().blocks.customTree.leaves.add("minecraft:hay_block");
 		BlockWhitelist.reload(ConfigManager.get());
@@ -131,8 +128,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void commandsCannotClaimABlockAFileTreeOwns(final GameTestHelper helper) {
+	@BulkTest
+	public void commandsCannotClaimABlockAFileTreeOwns(final TestContext helper) {
 		BulkMineGameTests.resetConfig();
 		// What /bulkmine block add checks before touching the custom tree.
 		helper.assertTrue(BlockWhitelist.fileTreeOwning(Blocks.OAK_LEAVES.defaultBlockState()) != null,
@@ -146,8 +143,8 @@ public class TreeGameTests {
 
 	// ------------------------------------------------------- placed leaves
 
-	@GameTest(structure = EMPTY)
-	public void fellingKeepsPlacedLeaves(final GameTestHelper helper) {
+	@BulkTest
+	public void fellingKeepsPlacedLeaves(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.OAK_LOG);
@@ -162,8 +159,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void placedLeavesGoWhenNotKeptApart(final GameTestHelper helper) {
+	@BulkTest
+	public void placedLeavesGoWhenNotKeptApart(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().distinguishPlacedLeaves = false;
 
@@ -179,8 +176,8 @@ public class TreeGameTests {
 
 	// ---------------------------------------------------- clearing leaves
 
-	@GameTest(structure = EMPTY)
-	public void aHoeClearsGrownLeavesButNotPlacedOnes(final GameTestHelper helper) {
+	@BulkTest
+	public void aHoeClearsGrownLeavesButNotPlacedOnes(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
 
 		helper.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LEAVES);
@@ -194,8 +191,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void startingOnAPlacedLeafTakesBothKinds(final GameTestHelper helper) {
+	@BulkTest
+	public void startingOnAPlacedLeafTakesBothKinds(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
 
 		helper.setBlock(new BlockPos(2, 2, 2), placed(Blocks.OAK_LEAVES));
@@ -209,8 +206,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void clearingLeavesNeverGoesDown(final GameTestHelper helper) {
+	@BulkTest
+	public void clearingLeavesNeverGoesDown(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
 
 		helper.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LEAVES);
@@ -224,8 +221,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void shearsClearLeavesToo(final GameTestHelper helper) {
+	@BulkTest
+	public void shearsClearLeavesToo(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.SHEARS);
 
 		helper.setBlock(new BlockPos(2, 2, 2), Blocks.BIRCH_LEAVES);
@@ -237,8 +234,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void theWrongToolClearsNoLeaves(final GameTestHelper helper) {
+	@BulkTest
+	public void theWrongToolClearsNoLeaves(final TestContext helper) {
 		// An axe is not the game's tool for leaves, and a sword must not be:
 		// a missed swing in a fight would otherwise clear the canopy.
 		for (net.minecraft.world.item.Item item : List.of(Items.DIAMOND_AXE, Items.DIAMOND_SWORD)) {
@@ -253,8 +250,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void anAxeClearsAMushroomCap(final GameTestHelper helper) {
+	@BulkTest
+	public void anAxeClearsAMushroomCap(final TestContext helper) {
 		// Caps are leaves of the mushroom tree, and the axe is their tool.
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
@@ -269,8 +266,8 @@ public class TreeGameTests {
 
 	// --------------------------------------------------------------- roots
 
-	@GameTest(structure = EMPTY)
-	public void rootsWithNoTrunkClearAsFarOutAsRootRadius(final GameTestHelper helper) {
+	@BulkTest
+	public void rootsWithNoTrunkClearAsFarOutAsRootRadius(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		for (int x = 1; x <= 13; x++) {
@@ -290,8 +287,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void rootsAreFollowedUpWithoutAHeightLimit(final GameTestHelper helper) {
+	@BulkTest
+	public void rootsAreFollowedUpWithoutAHeightLimit(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		// Further up than the radius, and further than the old six steps.
@@ -309,8 +306,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aRootThatReachesTheTrunkFellsTheTree(final GameTestHelper helper) {
+	@BulkTest
+	public void aRootThatReachesTheTrunkFellsTheTree(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 0, 2), Blocks.MANGROVE_ROOTS);
@@ -335,8 +332,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cuttingTheTrunkLeavesTheRoots(final GameTestHelper helper) {
+	@BulkTest
+	public void cuttingTheTrunkLeavesTheRoots(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.MANGROVE_ROOTS);
@@ -354,8 +351,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void muddyRootsAreSoilNotTree(final GameTestHelper helper) {
+	@BulkTest
+	public void muddyRootsAreSoilNotTree(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.MANGROVE_ROOTS);
@@ -373,8 +370,8 @@ public class TreeGameTests {
 
 	// ---------------------------------------------------------- going below
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowTakesTheStumpAndTheRoots(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowTakesTheStumpAndTheRoots(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		PlayerSettings.setTreeBelow(player, true);
 
@@ -397,8 +394,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowFromARootTakesTheRootsUnderIt(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowFromARootTakesTheRootsUnderIt(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		PlayerSettings.setTreeBelow(player, true);
 
@@ -418,8 +415,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowClearsLeavesUnderTheHitOne(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowClearsLeavesUnderTheHitOne(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
 		PlayerSettings.setTreeBelow(player, true);
 
@@ -434,8 +431,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowStillLeavesAnotherKindsLogs(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowStillLeavesAnotherKindsLogs(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		PlayerSettings.setTreeBelow(player, true);
 		config().breakLeaves = false;
@@ -454,8 +451,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowStillKeepsPlacedLeaves(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowStillKeepsPlacedLeaves(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
 		PlayerSettings.setTreeBelow(player, true);
 
@@ -470,8 +467,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void treeBelowRootsWithNoTrunkClearDownwardWithinTheRadius(final GameTestHelper helper) {
+	@BulkTest
+	public void treeBelowRootsWithNoTrunkClearDownwardWithinTheRadius(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		PlayerSettings.setTreeBelow(player, true);
 
@@ -490,8 +487,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void cubeBelowLeavesFellingAsItWas(final GameTestHelper helper) {
+	@BulkTest
+	public void cubeBelowLeavesFellingAsItWas(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		PlayerSettings.setCubeBelow(player, true);
 		config().breakLeaves = false;
@@ -511,14 +508,14 @@ public class TreeGameTests {
 	// ----------------------------------------------------------- split stems
 
 	/** A stem from 1 to 3 and from 6 to 8, with {@code gap} at 4 and 5. */
-	private static void splitStem(final GameTestHelper helper, final Block stem, final Block gap) {
+	private static void splitStem(final TestContext helper, final Block stem, final Block gap) {
 		for (int y = 1; y <= 8; y++) {
 			helper.setBlock(new BlockPos(2, y, 2), y == 4 || y == 5 ? gap : stem);
 		}
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aStemSplitByItsOwnCanopyIsFelledWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aStemSplitByItsOwnCanopyIsFelledWhole(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		// So the wart in between is not cleared as canopy and the trunk has to
 		// be followed through it.
@@ -534,8 +531,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aStemSplitByAnotherKindsCanopyKeepsItsTop(final GameTestHelper helper) {
+	@BulkTest
+	public void aStemSplitByAnotherKindsCanopyKeepsItsTop(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 		splitStem(helper, Blocks.WARPED_STEM, Blocks.NETHER_WART_BLOCK);
@@ -546,8 +543,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aStemSplitByNetherrackKeepsItsTop(final GameTestHelper helper) {
+	@BulkTest
+	public void aStemSplitByNetherrackKeepsItsTop(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		splitStem(helper, Blocks.WARPED_STEM, Blocks.NETHERRACK);
 
@@ -557,8 +554,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void placedLeavesNeverJoinTwoTrunks(final GameTestHelper helper) {
+	@BulkTest
+	public void placedLeavesNeverJoinTwoTrunks(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 		for (int y = 1; y <= 8; y++) {
@@ -571,8 +568,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aCanopyRunLongerThanACapsWallIsNotCrossed(final GameTestHelper helper) {
+	@BulkTest
+	public void aCanopyRunLongerThanACapsWallIsNotCrossed(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 		helper.setBlock(new BlockPos(2, 1, 2), Blocks.WARPED_STEM);
@@ -588,8 +585,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void aSplitStemBelowTheCutStaysUnlessTreeBelow(final GameTestHelper helper) {
+	@BulkTest
+	public void aSplitStemBelowTheCutStaysUnlessTreeBelow(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		config().breakLeaves = false;
 		splitStem(helper, Blocks.WARPED_STEM, Blocks.WARPED_WART_BLOCK);
@@ -608,8 +605,8 @@ public class TreeGameTests {
 
 	// ----------------------------------------------------------- migration
 
-	@GameTest(structure = EMPTY)
-	public void oldFlatListsMigrateIntoTreeGroups(final GameTestHelper helper) {
+	@BulkTest
+	public void oldFlatListsMigrateIntoTreeGroups(final TestContext helper) {
 		// Parsed the way the mod reads the file, so the old keys really arrive.
 		String old = """
 				{ "server": { "blocks": {
@@ -633,8 +630,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY)
-	public void oldRootDistanceMigratesToRootRadius(final GameTestHelper helper) {
+	@BulkTest
+	public void oldRootDistanceMigratesToRootRadius(final TestContext helper) {
 		// The old default of 6 steps fell short, so it becomes the new default.
 		BulkMineConfig config = new Gson().fromJson("{ \"server\": { \"rootDistance\": 6 } }", BulkMineConfig.class);
 		List<String> problems = config.sanitise();
@@ -657,56 +654,56 @@ public class TreeGameTests {
 
 	// ------------------------------------------------- real, grown trees
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownGiantSpruceFallsWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownGiantSpruceFallsWhole(final TestContext helper) {
 		fellGrownTree(helper, 0, TreeFeatures.MEGA_SPRUCE, Blocks.PODZOL, Blocks.SPRUCE_LOG,
 				state -> state.is(Blocks.SPRUCE_LEAVES), 20);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownGiantJungleTreeFallsWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownGiantJungleTreeFallsWhole(final TestContext helper) {
 		fellGrownTree(helper, 1, TreeFeatures.MEGA_JUNGLE_TREE, Blocks.GRASS_BLOCK, Blocks.JUNGLE_LOG,
 				state -> state.is(Blocks.JUNGLE_LEAVES), 20);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownTallBirchFallsWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownTallBirchFallsWhole(final TestContext helper) {
 		fellGrownTree(helper, 2, TreeFeatures.SUPER_BIRCH_BEES_0002, Blocks.GRASS_BLOCK, Blocks.BIRCH_LOG,
 				state -> state.is(Blocks.BIRCH_LEAVES), 10);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownDarkOakFallsWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownDarkOakFallsWhole(final TestContext helper) {
 		fellGrownTree(helper, 3, TreeFeatures.DARK_OAK, Blocks.GRASS_BLOCK, Blocks.DARK_OAK_LOG,
 				state -> state.is(Blocks.DARK_OAK_LEAVES), 1);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownRedMushroomFallsWithItsCap(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownRedMushroomFallsWithItsCap(final TestContext helper) {
 		fellGrownTree(helper, 4, TreeFeatures.HUGE_RED_MUSHROOM, Blocks.MYCELIUM, Blocks.MUSHROOM_STEM,
 				state -> state.is(Blocks.RED_MUSHROOM_BLOCK), 1);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownBrownMushroomFallsWithItsCap(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownBrownMushroomFallsWithItsCap(final TestContext helper) {
 		fellGrownTree(helper, 5, TreeFeatures.HUGE_BROWN_MUSHROOM, Blocks.MYCELIUM, Blocks.MUSHROOM_STEM,
 				state -> state.is(Blocks.BROWN_MUSHROOM_BLOCK), 1);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownCrimsonFungusFallsWithItsCap(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownCrimsonFungusFallsWithItsCap(final TestContext helper) {
 		fellGrownTree(helper, 6, TreeFeatures.CRIMSON_FUNGUS_PLANTED, Blocks.CRIMSON_NYLIUM, Blocks.CRIMSON_STEM,
 				state -> state.is(Blocks.NETHER_WART_BLOCK) || state.is(Blocks.SHROOMLIGHT), 1);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownWarpedFungusFallsWithItsCap(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownWarpedFungusFallsWithItsCap(final TestContext helper) {
 		fellGrownTree(helper, 7, TreeFeatures.WARPED_FUNGUS_PLANTED, Blocks.WARPED_NYLIUM, Blocks.WARPED_STEM,
 				state -> state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.SHROOMLIGHT), 1);
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownMangroveCutAtTheTrunkKeepsItsRoots(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownMangroveCutAtTheTrunkKeepsItsRoots(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(8);
 		grow(helper, level, base, TreeFeatures.MANGROVE, Blocks.MUD, Blocks.MANGROVE_LOG, 1, 1);
@@ -723,8 +720,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownMangroveCutAtARootFallsWholeFromThere(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownMangroveCutAtARootFallsWholeFromThere(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(9);
 		grow(helper, level, base, TreeFeatures.MANGROVE, Blocks.MUD, Blocks.MANGROVE_LOG, 1, 1);
@@ -745,8 +742,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownTallMangroveFallsFromItsFarthestRoot(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownTallMangroveFallsFromItsFarthestRoot(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(10);
 		// Roots as wide as the generator makes them. Six out is the most it
@@ -774,8 +771,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownMangroveCutWithTreeBelowLeavesNothing(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownMangroveCutWithTreeBelowLeavesNothing(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(11);
 		grow(helper, level, base, TreeFeatures.TALL_MANGROVE, Blocks.MUD, Blocks.MANGROVE_LOG, 1, 1);
@@ -795,8 +792,8 @@ public class TreeGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownGiantSpruceCutHalfwayWithTreeBelowFallsWhole(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownGiantSpruceCutHalfwayWithTreeBelowFallsWhole(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(12);
 		int height = grow(helper, level, base, TreeFeatures.MEGA_SPRUCE, Blocks.PODZOL, Blocks.SPRUCE_LOG, 20, 0);
@@ -817,15 +814,15 @@ public class TreeGameTests {
 	 * fungi kept the top of their stem: each had grown through a
 	 * neighbour's cap. Every fungus in it is cut at its base in turn.
 	 */
-	@GameTest(structure = EMPTY, maxTicks = 400)
-	public void aGrownFungusForestLeavesNoSplitStems(final GameTestHelper helper) {
+	@BulkTest
+	public void aGrownFungusForestLeavesNoSplitStems(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		List<String> failures = new ArrayList<>();
-		for (ResourceKey<ConfiguredFeature<?, ?>> key : List.of(TreeFeatures.WARPED_FUNGUS, TreeFeatures.CRIMSON_FUNGUS)) {
-			ConfiguredFeature<?, ?> feature = TreeSurvey.feature(level, key);
-			Block nylium = TreeSurvey.soilFor(key, feature);
-			TreeSurvey.Tally tally = new TreeSurvey.Tally(key.identifier().getPath(), true);
+		for (ResourceKey<?> key : List.<ResourceKey<?>>of(TreeFeatures.WARPED_FUNGUS, TreeFeatures.CRIMSON_FUNGUS)) {
+			GrownTree feature = GrownTree.of(level, key);
+			Block nylium = TreeSurvey.soilFor(feature);
+			TreeSurvey.Tally tally = new TreeSurvey.Tally(feature.path, true);
 			for (int target = 0; target < 8; target++) {
 				TreeSurvey.forestTrial(level, player, TreeSurvey.site(3), feature, nylium, false, 2, target, tally);
 			}
@@ -858,7 +855,7 @@ public class TreeGameTests {
 	 *                 tall, so the giant trees really test the height limit
 	 */
 	private static void fellGrownTree(
-			final GameTestHelper helper, final int index, final ResourceKey<ConfiguredFeature<?, ?>> feature,
+			final TestContext helper, final int index, final ResourceKey<?> feature,
 			final Block soil, final Block log, final Predicate<BlockState> canopy, final int minTrunk) {
 		ServerLevel level = helper.getLevel();
 		BlockPos base = site(index);
@@ -911,11 +908,10 @@ public class TreeGameTests {
 	 * @return the height of the trunk that grew
 	 */
 	private static int grow(
-			final GameTestHelper helper, final ServerLevel level, final BlockPos base,
-			final ResourceKey<ConfiguredFeature<?, ?>> key, final Block soil, final Block log,
+			final TestContext helper, final ServerLevel level, final BlockPos base,
+			final ResourceKey<?> key, final Block soil, final Block log,
 			final int minTrunk, final int minRootSpread) {
-		ConfiguredFeature<?, ?> feature = level.registryAccess()
-				.lookupOrThrow(Registries.CONFIGURED_FEATURE).getValueOrThrow(key);
+		GrownTree feature = GrownTree.of(level, key);
 
 		int placed = 0;
 		int bestSpread = 0;
@@ -931,7 +927,7 @@ public class TreeGameTests {
 				}
 			}
 
-			if (!feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), base)) {
+			if (!feature.place(level, seed, base)) {
 				continue;
 			}
 			List<BlockPos> logs = find(level, base, state -> state.is(log));
@@ -988,7 +984,7 @@ public class TreeGameTests {
 	}
 
 	private static void assertNoneLeft(
-			final GameTestHelper helper, final ServerLevel level, final BlockPos base,
+			final TestContext helper, final ServerLevel level, final BlockPos base,
 			final Predicate<BlockState> test, final String what) {
 		List<BlockPos> left = find(level, base, test);
 		helper.assertTrue(left.isEmpty(), left.size() + " " + what + " left, e.g. "

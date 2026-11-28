@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import io.github.tsiw.bulkmine.test.harness.BulkTest;
+import io.github.tsiw.bulkmine.test.harness.TestContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +37,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -49,13 +48,9 @@ import net.minecraft.world.phys.AABB;
  * that tree's, so a stem split in two by another fungus's cap still counts
  * as one tree, which a flood fill from the cut would never see.
  *
- * <p>Slow, so it only runs with {@code -Dbulkmine.survey=true}
- * ({@code gradlew runSurvey}); otherwise each test passes at once.
+ * <p>Slow, so it only runs when asked for ({@code gradlew runSurvey}).
  */
 public class TreeSurvey {
-	private static final String EMPTY = "fabric-gametest-api-v1:empty";
-
-	private static final boolean ENABLED = Boolean.getBoolean("bulkmine.survey");
 	private static final int SEEDS = Integer.getInteger("bulkmine.survey.seeds", 100);
 	private static final int FORESTS = Integer.getInteger("bulkmine.survey.forests", 25);
 	/**
@@ -71,22 +66,18 @@ public class TreeSurvey {
 
 	// ------------------------------------------------------------ surveys
 
-	@GameTest(structure = EMPTY, maxTicks = 20)
-	public void surveyOverworldTrees(final GameTestHelper helper) {
-		surveySingles(helper, "overworld-trees", 0, feature -> kind(feature).equals("TreeFeature"));
+	@BulkTest(survey = true)
+	public void surveyOverworldTrees(final TestContext helper) {
+		surveySingles(helper, "overworld-trees", 0, tree -> tree.kind().equals("TreeFeature"));
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 20)
-	public void surveyMushroomsAndFungi(final GameTestHelper helper) {
-		surveySingles(helper, "mushrooms-and-fungi", 1, feature -> kind(feature).startsWith("Huge"));
+	@BulkTest(survey = true)
+	public void surveyMushroomsAndFungi(final TestContext helper) {
+		surveySingles(helper, "mushrooms-and-fungi", 1, tree -> tree.kind().startsWith("Huge"));
 	}
 
-	@GameTest(structure = EMPTY, maxTicks = 20)
-	public void surveyFungusForests(final GameTestHelper helper) {
-		if (!ENABLED) {
-			helper.succeed();
-			return;
-		}
+	@BulkTest(survey = true)
+	public void surveyFungusForests(final TestContext helper) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		BlockPos base = site(2);
@@ -94,11 +85,11 @@ public class TreeSurvey {
 		report.add("# fungus forests: " + FOREST_SIZE + " fungi each, " + FORESTS
 				+ " forests, every fungus cut at its base once (treeBelow off)");
 
-		for (ResourceKey<ConfiguredFeature<?, ?>> key : List.of(TreeFeatures.WARPED_FUNGUS, TreeFeatures.CRIMSON_FUNGUS)) {
-			ConfiguredFeature<?, ?> feature = feature(level, key);
-			Block nylium = soilFor(key, feature);
+		for (ResourceKey<?> key : List.<ResourceKey<?>>of(TreeFeatures.WARPED_FUNGUS, TreeFeatures.CRIMSON_FUNGUS)) {
+			GrownTree feature = GrownTree.of(level, key);
+			Block nylium = soilFor(feature);
 			for (boolean ceiling : new boolean[] {false, true}) {
-				Tally tally = new Tally(key.identifier().getPath() + (ceiling ? " +ceiling" : ""), true);
+				Tally tally = new Tally(feature.path + (ceiling ? " +ceiling" : ""), true);
 				for (long forest = 0; forest < FORESTS; forest++) {
 					for (int target = 0; target < FOREST_SIZE; target++) {
 						forestTrial(level, player, base, feature, nylium, ceiling, forest, target, tally);
@@ -111,12 +102,8 @@ public class TreeSurvey {
 	}
 
 	private static void surveySingles(
-			final GameTestHelper helper, final String name, final int index,
-			final Predicate<ConfiguredFeature<?, ?>> which) {
-		if (!ENABLED) {
-			helper.succeed();
-			return;
-		}
+			final TestContext helper, final String name, final int index,
+			final Predicate<GrownTree> which) {
 		ServerLevel level = helper.getLevel();
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 		BlockPos base = site(index);
@@ -124,18 +111,14 @@ public class TreeSurvey {
 		report.add("# " + name + ": " + SEEDS + " seeds each."
 				+ " A = cut the lowest log, treeBelow off.  B = cut halfway up, treeBelow on.");
 
-		List<Holder.Reference<ConfiguredFeature<?, ?>>> features = level.registryAccess()
-				.lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements()
-				.filter(ref -> which.test(ref.value()))
-				.sorted(Comparator.comparing(ref -> ref.key().identifier().toString()))
-				.toList();
+		List<GrownTree> features = GrownTree.all(level).stream().filter(which).toList();
 
-		for (Holder.Reference<ConfiguredFeature<?, ?>> ref : features) {
-			Block soil = soilFor(ref.key(), ref.value());
+		for (GrownTree feature : features) {
+			Block soil = soilFor(feature);
 			for (boolean below : new boolean[] {false, true}) {
-				Tally tally = new Tally(ref.key().identifier().getPath() + (below ? " B" : " A"), false);
+				Tally tally = new Tally(feature.path + (below ? " B" : " A"), false);
 				for (long seed = 0; seed < SEEDS; seed++) {
-					singleTrial(level, player, base, ref.value(), soil, seed, below, tally);
+					singleTrial(level, player, base, feature, soil, seed, below, tally);
 				}
 				report.add(tally.line());
 			}
@@ -147,12 +130,12 @@ public class TreeSurvey {
 
 	private static void singleTrial(
 			final ServerLevel level, final ServerPlayer player, final BlockPos base,
-			final ConfiguredFeature<?, ?> feature, final Block soil, final long seed, final boolean below,
+			final GrownTree feature, final Block soil, final long seed, final boolean below,
 			final Tally tally) {
 		prepareGround(level, base, soil, false);
 		Map<BlockPos, BlockState> before = snapshot(level, base, REACH, LOW, HIGH);
 		tally.attempts++;
-		if (!feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), base)) {
+		if (!feature.place(level, seed, base)) {
 			return;
 		}
 		Map<BlockPos, BlockState> owned = changes(level, before);
@@ -166,7 +149,7 @@ public class TreeSurvey {
 
 	static void forestTrial(
 			final ServerLevel level, final ServerPlayer player, final BlockPos base,
-			final ConfiguredFeature<?, ?> feature, final Block nylium, final boolean ceiling,
+			final GrownTree feature, final Block nylium, final boolean ceiling,
 			final long forest, final int target, final Tally tally) {
 		prepareGround(level, base, nylium, ceiling);
 
@@ -186,7 +169,7 @@ public class TreeSurvey {
 				continue;
 			}
 			Map<BlockPos, BlockState> before = snapshot(level, origin, 6, -1, 30);
-			boolean grew = feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), origin);
+			boolean grew = feature.place(level, seed, origin);
 			trees.add(grew ? changes(level, before) : null);
 			origins.add(origin);
 		}
@@ -235,7 +218,10 @@ public class TreeSurvey {
 				canopy.add(entry.getKey());
 			} else if (group.isRoot(state)) {
 				roots.add(entry.getKey());
+			//? if >=1.21.5 {
 			} else if (entry.getKey().getY() >= base.getY() && !state.is(Blocks.LEAF_LITTER)) {
+			//?} else
+			/*} else if (entry.getKey().getY() >= base.getY()) {*/
 				// Soil the tree turned to dirt or podzol is not part of it, nor
 				// the litter it scattered on the ground.
 				other.add(entry.getKey());
@@ -447,28 +433,15 @@ public class TreeSurvey {
 		}
 	}
 
-	/**
-	 * What generates it: TreeFeature, HugeFungusFeature, HugeRedMushroomFeature
-	 * and so on. By class name because 26.3 folded the configured feature
-	 * into the feature itself; the version test rewrites this one line.
-	 */
-	private static String kind(final ConfiguredFeature<?, ?> feature) {
-		return feature.feature().getClass().getSimpleName();
-	}
-
-	static Block soilFor(final ResourceKey<ConfiguredFeature<?, ?>> key, final ConfiguredFeature<?, ?> feature) {
-		String path = key.identifier().getPath();
-		if (kind(feature).equals("HugeFungusFeature")) {
+	static Block soilFor(final GrownTree feature) {
+		String path = feature.path;
+		if (feature.kind().equals("HugeFungusFeature")) {
 			return path.startsWith("warped") ? Blocks.WARPED_NYLIUM : Blocks.CRIMSON_NYLIUM;
 		}
-		if (!kind(feature).equals("TreeFeature")) {
+		if (!feature.kind().equals("TreeFeature")) {
 			return Blocks.MYCELIUM;
 		}
 		return path.contains("mangrove") ? Blocks.MUD : Blocks.GRASS_BLOCK;
-	}
-
-	static ConfiguredFeature<?, ?> feature(final ServerLevel level, final ResourceKey<ConfiguredFeature<?, ?>> key) {
-		return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getValueOrThrow(key);
 	}
 
 	/** Away from the tree tests' sites and from each other. */
@@ -485,7 +458,7 @@ public class TreeSurvey {
 		return Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getZ() - b.getZ()));
 	}
 
-	private static void finish(final GameTestHelper helper, final String name, final List<String> report) {
+	private static void finish(final TestContext helper, final String name, final List<String> report) {
 		for (String line : report) {
 			System.out.println("[survey] " + line);
 		}

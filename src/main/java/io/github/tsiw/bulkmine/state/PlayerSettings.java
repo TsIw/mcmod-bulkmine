@@ -2,78 +2,160 @@ package io.github.tsiw.bulkmine.state;
 
 import io.github.tsiw.bulkmine.BulkMine;
 import io.github.tsiw.bulkmine.config.ConfigManager;
-import io.github.tsiw.bulkmine.net.BulkMinePayloads;
-import com.mojang.serialization.Codec;
+import io.github.tsiw.bulkmine.platform.Platform;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
 import java.util.List;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Per-player state, owned by the server and persisted with the player's data
+ * Per-player state, owned by the server and kept in the world's own folder,
  * so it survives relogging and death. The client never decides these values;
  * it is told what they are.
+ *
+ * <p>One file per world, {@code data/bulkmine-players.json}, rather than any
+ * loader's own per-player storage: Fabric, Forge and NeoForge each store
+ * player data differently, and differently again across Minecraft versions,
+ * and the same world should keep its settings whichever one loads it.
  */
 public final class PlayerSettings {
 	private PlayerSettings() {
 	}
 
-	private static final AttachmentType<Boolean> ENABLED = AttachmentRegistry.<Boolean>builder()
-			.persistent(Codec.BOOL)
-			.copyOnDeath()
-			.initializer(() -> Boolean.FALSE)
-			.buildAndRegister(BulkMine.id("enabled"));
+	/** One player's values. Null where they have never chosen. */
+	public static final class Entry {
+		boolean enabled;
+		/**
+		 * Absent until the player sets one, so raising {@code defaultCubeSize}
+		 * in the config still moves everyone who has not chosen for themselves.
+		 */
+		Integer cubeSize;
+		/**
+		 * Whether the cube takes the layers below the cursor too, and whether
+		 * felling and clearing go below the block that was hit. Off until the
+		 * player turns them on, with no server-side default to follow: a
+		 * default that could move would change someone's digging without
+		 * their asking.
+		 */
+		boolean cubeBelow;
+		boolean treeBelow;
 
-	/**
-	 * Absent until the player sets one, so raising {@code defaultCubeSize} in
-	 * the config still moves everyone who has not chosen for themselves.
-	 */
-	private static final AttachmentType<Integer> CUBE_SIZE = AttachmentRegistry.<Integer>builder()
-			.persistent(Codec.INT)
-			.copyOnDeath()
-			.buildAndRegister(BulkMine.id("cube_size"));
+		public Entry() {
+		}
 
-	/**
-	 * Whether the cube takes the layers below the cursor too, and whether
-	 * felling and clearing go below the block that was hit. Off until the
-	 * player turns them on, with no server-side default to follow: a default
-	 * that could move would change someone's digging without their asking.
-	 *
-	 * <p>Not part of the state sent to the client, so the HUD and the network
-	 * protocol stay as they were and older clients keep working.
-	 */
-	private static final AttachmentType<Boolean> CUBE_BELOW = AttachmentRegistry.<Boolean>builder()
-			.persistent(Codec.BOOL)
-			.copyOnDeath()
-			.initializer(() -> Boolean.FALSE)
-			.buildAndRegister(BulkMine.id("cube_below"));
-
-	private static final AttachmentType<Boolean> TREE_BELOW = AttachmentRegistry.<Boolean>builder()
-			.persistent(Codec.BOOL)
-			.copyOnDeath()
-			.initializer(() -> Boolean.FALSE)
-			.buildAndRegister(BulkMine.id("tree_below"));
-
-	/**
-	 * Forces the attachment types above to exist.
-	 *
-	 * <p>They register from this class's static initialiser, which Java does
-	 * not run until something touches the class. Every other reference here is
-	 * inside a lambda, so that first touch was the first player joining --
-	 * after the server had already read player data, which it then threw away
-	 * with "Found unknown attachment type bulkmine:enabled". Calling this from
-	 * mod init makes the types exist before any data is read.
-	 */
-	public static void init() {
+		public Entry(final boolean enabled, final Integer cubeSize, final boolean cubeBelow, final boolean treeBelow) {
+			this.enabled = enabled;
+			this.cubeSize = cubeSize;
+			this.cubeBelow = cubeBelow;
+			this.treeBelow = treeBelow;
+		}
 	}
 
-	public static boolean isEnabled(final ServerPlayer player) {
-		return player.getAttachedOrCreate(ENABLED);
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final String FILE = "data/bulkmine-players.json";
+
+	private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
+	private static Path file;
+
+	/** Reads the world's file. Called as the server starts. */
+	public static synchronized void open(final MinecraftServer server) {
+		ENTRIES.clear();
+		file = server.getWorldPath(LevelResource.ROOT).resolve(FILE);
+		if (!Files.exists(file)) {
+			return;
+		}
+		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+			Map<UUID, Entry> read = GSON.fromJson(reader, new TypeToken<Map<UUID, Entry>>() { }.getType());
+			if (read != null) {
+				ENTRIES.putAll(read);
+			}
+		} catch (IOException | RuntimeException e) {
+			BulkMine.LOGGER.error("Could not read {}; players start from the defaults", file, e);
+		}
+	}
+
+	/** Whether a world's file is open, between {@link #open} and {@link #close}. */
+	public static synchronized boolean isOpen() {
+		return file != null;
+	}
+
+	public static synchronized void close() {
+		ENTRIES.clear();
+		file = null;
+	}
+
+	/** Whether the player has anything saved yet. */
+	public static synchronized boolean isKnown(final ServerPlayer player) {
+		return find(player) != null;
+	}
+
+	/** Takes values saved some other way, by an older version of the mod. */
+	public static synchronized void adopt(final ServerPlayer player, final Entry entry) {
+		ENTRIES.put(player.getUUID(), entry);
+		save();
+	}
+
+	private static Entry entry(final ServerPlayer player) {
+		openFor(player);
+		return ENTRIES.computeIfAbsent(player.getUUID(), id -> new Entry());
+	}
+
+	private static Entry find(final ServerPlayer player) {
+		openFor(player);
+		return ENTRIES.get(player.getUUID());
+	}
+
+	/**
+	 * Opens the player's world's file if nothing has yet. The loaders call
+	 * {@link #open} as a server starts, but not every server says it is
+	 * starting: Forge 1.21's game test server fires no start event at all.
+	 */
+	private static void openFor(final ServerPlayer player) {
+		if (file == null && player.level().getServer() != null) {
+			open(player.level().getServer());
+		}
+	}
+
+	/** Written through a temporary file, so a crash mid-write never leaves half a file. */
+	private static void save() {
+		if (file == null) {
+			return;
+		}
+		try {
+			Files.createDirectories(file.getParent());
+			Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+			try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
+				GSON.toJson(ENTRIES, writer);
+			}
+			Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+		} catch (IOException e) {
+			BulkMine.LOGGER.error("Could not save {}", file, e);
+		}
+	}
+
+	public static synchronized boolean isEnabled(final ServerPlayer player) {
+		Entry entry = find(player);
+		return entry != null && entry.enabled;
 	}
 
 	public static void setEnabled(final ServerPlayer player, final boolean enabled) {
-		player.setAttached(ENABLED, enabled);
+		synchronized (PlayerSettings.class) {
+			entry(player).enabled = enabled;
+			save();
+		}
 		sync(player);
 	}
 
@@ -88,19 +170,23 @@ public final class PlayerSettings {
 	 */
 	public static void cycle(final ServerPlayer player) {
 		List<Integer> sizes = ConfigManager.get().server.toggleSizes;
-		int next = 0;
-		if (isEnabled(player)) {
-			int current = sizes.indexOf(cubeSize(player));
-			// A size that is not a step of the cycle has no next step, so the
-			// press falls off the end the same way the last size does.
-			next = current < 0 ? sizes.size() : current + 1;
-		}
+		synchronized (PlayerSettings.class) {
+			int next = 0;
+			if (isEnabled(player)) {
+				int current = sizes.indexOf(cubeSize(player));
+				// A size that is not a step of the cycle has no next step, so the
+				// press falls off the end the same way the last size does.
+				next = current < 0 ? sizes.size() : current + 1;
+			}
 
-		if (next >= sizes.size()) {
-			player.setAttached(ENABLED, Boolean.FALSE);
-		} else {
-			player.setAttached(ENABLED, Boolean.TRUE);
-			player.setAttached(CUBE_SIZE, sizes.get(next));
+			Entry entry = entry(player);
+			if (next >= sizes.size()) {
+				entry.enabled = false;
+			} else {
+				entry.enabled = true;
+				entry.cubeSize = sizes.get(next);
+			}
+			save();
 		}
 		sync(player);
 	}
@@ -110,31 +196,42 @@ public final class PlayerSettings {
 	 * they change it -- with the toggle key or the command -- this is just the
 	 * server's starting value, and moving that in the config moves them with it.
 	 */
-	public static int cubeSize(final ServerPlayer player) {
-		Integer chosen = player.getAttached(CUBE_SIZE);
-		int size = chosen == null ? ConfigManager.get().server.defaultCubeSize : chosen;
+	public static synchronized int cubeSize(final ServerPlayer player) {
+		Entry entry = find(player);
+		int size = entry == null || entry.cubeSize == null ? ConfigManager.get().server.defaultCubeSize : entry.cubeSize;
 		return Math.min(size, ConfigManager.get().server.maxCubeSize);
 	}
 
 	public static void setCubeSize(final ServerPlayer player, final int size) {
-		player.setAttached(CUBE_SIZE, size);
+		synchronized (PlayerSettings.class) {
+			entry(player).cubeSize = size;
+			save();
+		}
 		sync(player);
 	}
 
-	public static boolean cubeBelow(final ServerPlayer player) {
-		return player.getAttachedOrCreate(CUBE_BELOW);
+	/**
+	 * Not part of the state sent to the client, so the HUD and the network
+	 * protocol stay as they were and older clients keep working.
+	 */
+	public static synchronized boolean cubeBelow(final ServerPlayer player) {
+		Entry entry = find(player);
+		return entry != null && entry.cubeBelow;
 	}
 
-	public static void setCubeBelow(final ServerPlayer player, final boolean below) {
-		player.setAttached(CUBE_BELOW, below);
+	public static synchronized void setCubeBelow(final ServerPlayer player, final boolean below) {
+		entry(player).cubeBelow = below;
+		save();
 	}
 
-	public static boolean treeBelow(final ServerPlayer player) {
-		return player.getAttachedOrCreate(TREE_BELOW);
+	public static synchronized boolean treeBelow(final ServerPlayer player) {
+		Entry entry = find(player);
+		return entry != null && entry.treeBelow;
 	}
 
-	public static void setTreeBelow(final ServerPlayer player, final boolean below) {
-		player.setAttached(TREE_BELOW, below);
+	public static synchronized void setTreeBelow(final ServerPlayer player, final boolean below) {
+		entry(player).treeBelow = below;
+		save();
 	}
 
 	/** Pushes the authoritative values to the client's HUD. */
@@ -143,8 +240,8 @@ public final class PlayerSettings {
 		if (player.connection == null) {
 			return;
 		}
-		if (ServerPlayNetworking.canSend(player, BulkMinePayloads.State.TYPE)) {
-			ServerPlayNetworking.send(player, new BulkMinePayloads.State(isEnabled(player), cubeSize(player)));
+		if (Platform.get().canSendState(player)) {
+			Platform.get().sendState(player, isEnabled(player), cubeSize(player));
 		}
 	}
 }
