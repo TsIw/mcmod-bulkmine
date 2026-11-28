@@ -54,6 +54,9 @@ neoForge {
 			sourceSet = gametest
 			gameDirectory = project.file("run")
 			systemProperty("bulkmine.test.report", "${layout.buildDirectory.get().asFile}/bulkmine-tests.xml")
+			// Before 1.20.5 NeoForge runs only the game tests of namespaces
+			// named here.
+			systemProperty("neoforge.enabledGameTestNamespaces", "bulkmine_gametest")
 		}
 		// Starts the real client and drives it: gradlew runClientGametest.
 		// Writes PASS or FAIL to build/bulkmine-client.txt.
@@ -74,8 +77,24 @@ neoForge {
 	}
 }
 
+// NeoForge reads META-INF/neoforge.mods.toml from 1.20.5. Before, it reads
+// META-INF/mods.toml and knows the icon as "logoFile"; those builds get the
+// file under that name, with that key.
+val oldModsToml = stonecutter.eval(minecraft, "<1.20.5")
+
+fun CopySpec.neoForgeModsToml() {
+	if (oldModsToml) {
+		filesMatching("META-INF/neoforge.mods.toml") {
+			path = "META-INF/mods.toml"
+			filter { line -> line.replace("iconFile = ", "logoFile = ") }
+		}
+	}
+}
+
 tasks.named<ProcessResources>("processGametestResources") {
 	exclude("fabric.mod.json", "META-INF/mods.toml", "data/bulkmine_gametest/test_instance/**")
+	inputs.property("modsToml", if (oldModsToml) "mods.toml, logoFile" else "neoforge.mods.toml")
+	neoForgeModsToml()
 }
 
 tasks.processResources {
@@ -90,6 +109,8 @@ tasks.processResources {
 		expand(expansions)
 	}
 	exclude("fabric.mod.json", "META-INF/mods.toml")
+	inputs.property("modsToml", if (oldModsToml) "mods.toml, logoFile" else "neoforge.mods.toml")
+	neoForgeModsToml()
 }
 
 java {

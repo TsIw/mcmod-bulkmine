@@ -44,6 +44,12 @@ public class NeoForgeTestMod {
 		//?}
 		// Before 1.21.5 NeoForge finds TestHost by its @GameTestHolder.
 
+		//? if <1.20.5 {
+		/*if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+			NeoForgeClientTestMod.init();
+		}
+		*///?}
+
 		// The claim plugin stand-in some tests break against.
 		//? if >=26.1.2 {
 		NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {

@@ -28,8 +28,10 @@ final class NeoForgePlatform implements Platform {
 	public boolean isShears(final ItemStack stack) {
 		//? if >=1.21 {
 		return stack.is(Tags.Items.TOOLS_SHEAR);
-		//?} else
-		/*return stack.is(Tags.Items.TOOLS_SHEARS);*/
+		//?} else if >=1.20.5 {
+		/*return stack.is(Tags.Items.TOOLS_SHEARS);
+		*///?} else
+		/*return stack.is(Tags.Items.SHEARS);*/
 	}
 
 	/**
@@ -50,11 +52,17 @@ final class NeoForgePlatform implements Platform {
 
 	@Override
 	public boolean canSendState(final ServerPlayer player) {
+		//? if >=1.20.5 {
 		return player.connection.hasChannel(BulkMinePayloads.State.TYPE);
+		//?} else
+		/*return player.connection.isConnected(BulkMinePayloads.STATE_ID);*/
 	}
 
 	@Override
 	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
+		//? if >=1.20.5 {
 		PacketDistributor.sendToPlayer(player, new BulkMinePayloads.State(enabled, cubeSize));
+		//?} else
+		/*PacketDistributor.PLAYER.with(player).send(new BulkMinePayloads.State(enabled, cubeSize));*/
 	}
 }

@@ -8,7 +8,9 @@ import java.util.List;
 import io.github.tsiw.bulkmine.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,7 +22,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.20.5 {
 import net.minecraft.world.item.component.Tool;
+//?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -190,8 +194,10 @@ public final class BreakExecutor {
 		Identifier parsed = Identifier.tryParse(wanted);
 		//? if >=1.21.2 {
 		soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.get(parsed).orElse(null);
-		//?} else
-		/*soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.getHolder(parsed).orElse(null);*/
+		//?} else if >=1.20.5 {
+		/*soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.getHolder(parsed).orElse(null);
+		*///?} else
+		/*soundHolder = parsed == null ? null : BuiltInRegistries.SOUND_EVENT.getHolder(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.SOUND_EVENT, parsed)).orElse(null);*/
 		if (soundHolder == null) {
 			BulkMine.LOGGER.warn("durabilityWarningSound: unknown sound \"{}\", playing none", wanted);
 		}
@@ -313,8 +319,18 @@ public final class BreakExecutor {
 	 * all -- which is exactly what vanilla does with it.
 	 */
 	private static int damagePerBlock(final ItemStack stack) {
+		//? if >=1.20.5 {
 		Tool tool = stack.get(DataComponents.TOOL);
 		return tool == null ? 0 : tool.damagePerBlock();
+		//?} else {
+		/*// Before 1.20.5 each item class charged its own price in mineBlock:
+		// two for swords and tridents, one for digging tools and shears.
+		net.minecraft.world.item.Item item = stack.getItem();
+		if (item instanceof net.minecraft.world.item.SwordItem || item instanceof net.minecraft.world.item.TridentItem) {
+			return 2;
+		}
+		return item instanceof net.minecraft.world.item.DiggerItem || item instanceof net.minecraft.world.item.ShearsItem ? 1 : 0;
+		*///?}
 	}
 
 	/**

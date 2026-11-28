@@ -26,17 +26,30 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 		ClientPlatform.install(new ClientPlatform() {
 			@Override
 			public boolean canSendToggle() {
+				//? if >=1.20.5 {
 				return ClientPlayNetworking.canSend(BulkMinePayloads.ToggleRequest.TYPE);
+				//?} else
+				/*return ClientPlayNetworking.canSend(BulkMinePayloads.TOGGLE_REQUEST_ID);*/
 			}
 
 			@Override
 			public void sendToggle() {
+				//? if >=1.20.5 {
 				ClientPlayNetworking.send(new BulkMinePayloads.ToggleRequest());
+				//?} else
+				/*ClientPlayNetworking.send(BulkMinePayloads.TOGGLE_REQUEST_ID, net.fabricmc.fabric.api.networking.v1.PacketByteBufs.empty());*/
 			}
 		});
 
+		//? if >=1.20.5 {
 		ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.State.TYPE,
 				(payload, context) -> BulkMineClient.onState(payload.enabled(), payload.cubeSize()));
+		//?} else {
+		/*ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.STATE_ID, (client, handler, buffer, sender) -> {
+			BulkMinePayloads.State payload = BulkMinePayloads.State.read(buffer);
+			client.execute(() -> BulkMineClient.onState(payload.enabled(), payload.cubeSize()));
+		});
+		*///?}
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BulkMineClient.onDisconnect());
 
 		//? if >=26.1 {

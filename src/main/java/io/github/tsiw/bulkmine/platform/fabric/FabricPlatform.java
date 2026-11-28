@@ -5,7 +5,10 @@ import io.github.tsiw.bulkmine.platform.Platform;
 import java.nio.file.Path;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+//? if >=1.20.5 {
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+//?} else
+/*import net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags;*/
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -24,8 +27,10 @@ final class FabricPlatform implements Platform {
 	public boolean isShears(final ItemStack stack) {
 		//? if >=1.21 {
 		return stack.is(ConventionalItemTags.SHEAR_TOOLS);
-		//?} else
-		/*return stack.is(ConventionalItemTags.SHEARS_TOOLS);*/
+		//?} else if >=1.20.5 {
+		/*return stack.is(ConventionalItemTags.SHEARS_TOOLS);
+		*///?} else
+		/*return stack.is(ConventionalItemTags.SHEARS);*/
 	}
 
 	/**
@@ -41,11 +46,20 @@ final class FabricPlatform implements Platform {
 
 	@Override
 	public boolean canSendState(final ServerPlayer player) {
+		//? if >=1.20.5 {
 		return ServerPlayNetworking.canSend(player, BulkMinePayloads.State.TYPE);
+		//?} else
+		/*return ServerPlayNetworking.canSend(player, BulkMinePayloads.STATE_ID);*/
 	}
 
 	@Override
 	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
+		//? if >=1.20.5 {
 		ServerPlayNetworking.send(player, new BulkMinePayloads.State(enabled, cubeSize));
+		//?} else {
+		/*net.minecraft.network.FriendlyByteBuf buffer = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+		new BulkMinePayloads.State(enabled, cubeSize).write(buffer);
+		ServerPlayNetworking.send(player, BulkMinePayloads.STATE_ID, buffer);
+		*///?}
 	}
 }
