@@ -1,2 +1,6 @@
-- Now available for Fabric, NeoForge and Forge on Minecraft 1.20–26.3.
-- Fabric・NeoForge・Forge の Minecraft 1.20〜26.3 に対応しました。
+- New per-player setting `cubeSameBlock`: the cube digs only blocks like the one you hit (`/bulkmine config cubeSameBlock on`). Off by default.
+- New per-player setting `treeOtherLeaves`: felling and leaf clearing also take the touching leaves of other trees (`/bulkmine config treeOtherLeaves on`). Off by default.
+- Minecraft versions that run the same code now share one file, named after the range it covers (e.g. `fabric-1.21.6-1.21.8`).
+- プレイヤーごとの設定 `cubeSameBlock` を追加しました。立方範囲で、叩いたブロックと同じブロックだけを掘ります（`/bulkmine config cubeSameBlock on`）。既定はOFFです。
+- プレイヤーごとの設定 `treeOtherLeaves` を追加しました。伐採と葉の一括刈りで、接している別の木の葉も刈ります（`/bulkmine config treeOtherLeaves on`）。既定はOFFです。
+- 同じコードで動く Minecraft のバージョンは1つのファイルにまとめ、対応範囲をファイル名に入れました（例：`fabric-1.21.6-1.21.8`）。

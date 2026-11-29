@@ -44,7 +44,7 @@ Tools and blocks from other mods can be added with a command.
 
 ### 📦 Installation
 
-- Available for **Fabric, NeoForge and Forge**, Minecraft 1.20 to 26.3. Pick the file for your loader and Minecraft version: each file works on the version, or the range of versions, in its name (for example `bulkmine-1.4.0+neoforge-1.21.5.jar`, or `bulkmine-1.4.0+fabric-1.21.6-1.21.8.jar` for 1.21.6 to 1.21.8).
+- Available for **Fabric, NeoForge and Forge**, Minecraft 1.20 to 26.3. Pick the file for your loader and Minecraft version: each file works on the version, or the range of versions, in its name (for example `bulkmine-1.4.1+neoforge-1.21.5.jar`, or `bulkmine-1.4.1+fabric-1.21.6-1.21.8.jar` for 1.21.6 to 1.21.8).
 - On Fabric, **Fabric API** is required too.
 - On NeoForge 1.20.1, use the Forge 1.20.1 file.
 - Not available: Forge 1.20.2–1.20.4, and NeoForge 1.20.2 / 1.20.3 / 1.20.5 (short-lived beta releases).
@@ -142,7 +142,7 @@ Always in single player; permission level 2 or higher on a server.
 
 ### 📦 導入
 
-- **Fabric・NeoForge・Forge** の Minecraft 1.20〜26.3 に対応しています。ローダーと Minecraft のバージョンに合ったファイルを選んでください。各ファイルは名前にあるバージョン、または範囲のバージョンでだけ動きます（例：`bulkmine-1.4.0+neoforge-1.21.5.jar`、1.21.6〜1.21.8 用の `bulkmine-1.4.0+fabric-1.21.6-1.21.8.jar`）。
+- **Fabric・NeoForge・Forge** の Minecraft 1.20〜26.3 に対応しています。ローダーと Minecraft のバージョンに合ったファイルを選んでください。各ファイルは名前にあるバージョン、または範囲のバージョンでだけ動きます（例：`bulkmine-1.4.1+neoforge-1.21.5.jar`、1.21.6〜1.21.8 用の `bulkmine-1.4.1+fabric-1.21.6-1.21.8.jar`）。
 - Fabric では **Fabric API も必要**です。
 - NeoForge 1.20.1 では、Forge 1.20.1 用のファイルを使ってください。
 - 対応していないもの：Forge 1.20.2〜1.20.4、NeoForge 1.20.2 / 1.20.3 / 1.20.5（短期間のベータ版）。
