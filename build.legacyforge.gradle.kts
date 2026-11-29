@@ -17,7 +17,7 @@ fun prop(key: String): String = stonecutter.properties.getAs<String>(key)
 
 val javaVersion = 17
 
-version = "${prop("mod.version")}+forge-$mcVersion"
+version = "${prop("mod.version")}+forge-${extra["mcLabel"]}"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 

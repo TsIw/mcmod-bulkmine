@@ -15,7 +15,7 @@ val javaVersion = when {
 	else -> 17
 }
 
-version = "${prop("mod.version")}+fabric-$minecraft"
+version = "${prop("mod.version")}+fabric-${extra["mcLabel"]}"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 

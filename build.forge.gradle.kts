@@ -15,7 +15,7 @@ val javaVersion = when {
 	else -> 17
 }
 
-version = "${prop("mod.version")}+forge-$minecraftVersion"
+version = "${prop("mod.version")}+forge-${extra["mcLabel"]}"
 group = prop("mod.group")
 base.archivesName = prop("mod.id")
 
@@ -125,15 +125,20 @@ dependencies {
 // the Minecraft version.
 val packMeta = layout.buildDirectory.dir("generated/packmeta")
 val generatePackMeta = tasks.register("generatePackMeta") {
+	// "57" for one version; "57-61" for a jar shared by several, whose
+	// formats differ.
 	val format = prop("deps.pack-format")
+	val (low, high) = format.split("-").let { it.first() to it.last() }
 	val modern = stonecutter.eval(minecraftVersion, ">=1.21.9")
 	inputs.property("format", format)
 	outputs.dir(packMeta)
 	doLast {
 		val pack = if (modern) {
-			"\"max_format\": $format, \"min_format\": [$format, 0]"
+			"\"max_format\": $high, \"min_format\": [$low, 0]"
+		} else if (low == high) {
+			"\"pack_format\": $low"
 		} else {
-			"\"pack_format\": $format"
+			"\"pack_format\": $low, \"supported_formats\": [$low, $high]"
 		}
 		packMeta.get().file("pack.mcmeta").asFile.writeText(
 				"{ \"pack\": { \"description\": \"BulkMine resources\", $pack } }")

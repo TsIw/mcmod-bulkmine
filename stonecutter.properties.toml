@@ -1,8 +1,16 @@
 # Versions of everything each build is made against. A [loader] table applies
 # to every Minecraft version of that loader; [loader."<minecraft>"] to one.
 #
-# Every build declares the one Minecraft version it was made and tested for
+# Every build declares the Minecraft versions it was made and tested for
 # (mod.mc_compat), so a jar is never claimed to work anywhere it was not run.
+#
+# Neighbouring versions whose compiled classes come out byte for byte the same
+# share one jar: each of them carries the group's range (mod.mc_compat, the
+# loader range and, on Forge, a pack-format range like "57-61"), so every one
+# is still built and tested on its own with the shared metadata, and
+# tools/buildall.sh ships the group as one jar -- after checking that the
+# jars really are identical. If a code change makes them differ, buildall
+# stops; split the group back into single versions here.
 
 [mod]
 id = "bulkmine"
@@ -16,19 +24,19 @@ deps.fabric-loader = "0.19.3"
 
 [fabric."26.1"]
 deps.fabric-api = "0.145.1+26.1"
-mod.mc_compat = "26.1"
+mod.mc_compat = ">=26.1 <=26.2"
 
 [fabric."26.1.1"]
 deps.fabric-api = "0.145.4+26.1.1"
-mod.mc_compat = "26.1.1"
+mod.mc_compat = ">=26.1 <=26.2"
 
 [fabric."26.1.2"]
 deps.fabric-api = "0.155.3+26.1.2"
-mod.mc_compat = "26.1.2"
+mod.mc_compat = ">=26.1 <=26.2"
 
 [fabric."26.2"]
 deps.fabric-api = "0.156.0+26.2"
-mod.mc_compat = "26.2"
+mod.mc_compat = ">=26.1 <=26.2"
 
 [fabric."26.3"]
 deps.fabric-api = "0.163.0+26.3"
@@ -36,11 +44,11 @@ mod.mc_compat = "26.3"
 
 [fabric."1.20"]
 deps.fabric-api = "0.83.0+1.20"
-mod.mc_compat = "1.20"
+mod.mc_compat = ">=1.20 <=1.20.1"
 
 [fabric."1.20.1"]
 deps.fabric-api = "0.92.12+1.20.1"
-mod.mc_compat = "1.20.1"
+mod.mc_compat = ">=1.20 <=1.20.1"
 
 [fabric."1.20.2"]
 deps.fabric-api = "0.91.6+1.20.2"
@@ -48,35 +56,35 @@ mod.mc_compat = "1.20.2"
 
 [fabric."1.20.3"]
 deps.fabric-api = "0.91.1+1.20.3"
-mod.mc_compat = "1.20.3"
+mod.mc_compat = ">=1.20.3 <=1.20.4"
 
 [fabric."1.20.4"]
 deps.fabric-api = "0.97.3+1.20.4"
-mod.mc_compat = "1.20.4"
+mod.mc_compat = ">=1.20.3 <=1.20.4"
 
 [fabric."1.20.5"]
 deps.fabric-api = "0.97.8+1.20.5"
-mod.mc_compat = "1.20.5"
+mod.mc_compat = ">=1.20.5 <=1.20.6"
 
 [fabric."1.20.6"]
 deps.fabric-api = "0.100.8+1.20.6"
-mod.mc_compat = "1.20.6"
+mod.mc_compat = ">=1.20.5 <=1.20.6"
 
 [fabric."1.21"]
 deps.fabric-api = "0.102.0+1.21"
-mod.mc_compat = "1.21"
+mod.mc_compat = ">=1.21 <=1.21.1"
 
 [fabric."1.21.1"]
 deps.fabric-api = "0.116.18+1.21.1"
-mod.mc_compat = "1.21.1"
+mod.mc_compat = ">=1.21 <=1.21.1"
 
 [fabric."1.21.2"]
 deps.fabric-api = "0.106.1+1.21.2"
-mod.mc_compat = "1.21.2"
+mod.mc_compat = ">=1.21.2 <=1.21.3"
 
 [fabric."1.21.3"]
 deps.fabric-api = "0.114.1+1.21.3"
-mod.mc_compat = "1.21.3"
+mod.mc_compat = ">=1.21.2 <=1.21.3"
 
 [fabric."1.21.4"]
 deps.fabric-api = "0.119.4+1.21.4"
@@ -88,23 +96,23 @@ mod.mc_compat = "1.21.5"
 
 [fabric."1.21.6"]
 deps.fabric-api = "0.128.2+1.21.6"
-mod.mc_compat = "1.21.6"
+mod.mc_compat = ">=1.21.6 <=1.21.8"
 
 [fabric."1.21.7"]
 deps.fabric-api = "0.129.0+1.21.7"
-mod.mc_compat = "1.21.7"
+mod.mc_compat = ">=1.21.6 <=1.21.8"
 
 [fabric."1.21.8"]
 deps.fabric-api = "0.136.1+1.21.8"
-mod.mc_compat = "1.21.8"
+mod.mc_compat = ">=1.21.6 <=1.21.8"
 
 [fabric."1.21.9"]
 deps.fabric-api = "0.134.1+1.21.9"
-mod.mc_compat = "1.21.9"
+mod.mc_compat = ">=1.21.9 <=1.21.10"
 
 [fabric."1.21.10"]
 deps.fabric-api = "0.138.4+1.21.10"
-mod.mc_compat = "1.21.10"
+mod.mc_compat = ">=1.21.9 <=1.21.10"
 
 [fabric."1.21.11"]
 deps.fabric-api = "0.141.6+1.21.11"
@@ -124,28 +132,28 @@ mod.mc_compat = "[1.20.6]"
 
 [neoforge."1.21"]
 deps.neoforge = "21.0.167"
-deps.neoforge-range = "[21.0,21.1)"
-mod.mc_compat = "[1.21]"
+deps.neoforge-range = "[21.0,21.2)"
+mod.mc_compat = "[1.21,1.21.1]"
 
 [neoforge."1.21.1"]
 deps.neoforge = "21.1.268"
-deps.neoforge-range = "[21.1,21.2)"
-mod.mc_compat = "[1.21.1]"
+deps.neoforge-range = "[21.0,21.2)"
+mod.mc_compat = "[1.21,1.21.1]"
 
 [neoforge."1.21.2"]
 deps.neoforge = "21.2.1-beta"
-deps.neoforge-range = "[21.2,21.3)"
-mod.mc_compat = "[1.21.2]"
+deps.neoforge-range = "[21.2,21.5)"
+mod.mc_compat = "[1.21.2,1.21.4]"
 
 [neoforge."1.21.3"]
 deps.neoforge = "21.3.100"
-deps.neoforge-range = "[21.3,21.4)"
-mod.mc_compat = "[1.21.3]"
+deps.neoforge-range = "[21.2,21.5)"
+mod.mc_compat = "[1.21.2,1.21.4]"
 
 [neoforge."1.21.4"]
 deps.neoforge = "21.4.161"
-deps.neoforge-range = "[21.4,21.5)"
-mod.mc_compat = "[1.21.4]"
+deps.neoforge-range = "[21.2,21.5)"
+mod.mc_compat = "[1.21.2,1.21.4]"
 
 [neoforge."1.21.5"]
 deps.neoforge = "21.5.101"
@@ -159,23 +167,23 @@ mod.mc_compat = "[1.21.6]"
 
 [neoforge."1.21.7"]
 deps.neoforge = "21.7.25-beta"
-deps.neoforge-range = "[21.7,21.8)"
-mod.mc_compat = "[1.21.7]"
+deps.neoforge-range = "[21.7,21.9)"
+mod.mc_compat = "[1.21.7,1.21.8]"
 
 [neoforge."1.21.8"]
 deps.neoforge = "21.8.57"
-deps.neoforge-range = "[21.8,21.9)"
-mod.mc_compat = "[1.21.8]"
+deps.neoforge-range = "[21.7,21.9)"
+mod.mc_compat = "[1.21.7,1.21.8]"
 
 [neoforge."1.21.9"]
 deps.neoforge = "21.9.16-beta"
-deps.neoforge-range = "[21.9,21.10)"
-mod.mc_compat = "[1.21.9]"
+deps.neoforge-range = "[21.9,21.11)"
+mod.mc_compat = "[1.21.9,1.21.10]"
 
 [neoforge."1.21.10"]
 deps.neoforge = "21.10.64"
-deps.neoforge-range = "[21.10,21.11)"
-mod.mc_compat = "[1.21.10]"
+deps.neoforge-range = "[21.9,21.11)"
+mod.mc_compat = "[1.21.9,1.21.10]"
 
 [neoforge."1.21.11"]
 deps.neoforge = "21.11.48"
@@ -184,23 +192,23 @@ mod.mc_compat = "[1.21.11]"
 
 [neoforge."26.1"]
 deps.neoforge = "26.1.0.19-beta"
-deps.neoforge-range = "[26.1.0,26.1.1)"
-mod.mc_compat = "[26.1,26.1.1)"
+deps.neoforge-range = "[26.1.0,26.1.2)"
+mod.mc_compat = "[26.1,26.1.2)"
 
 [neoforge."26.1.1"]
 deps.neoforge = "26.1.1.15-beta"
-deps.neoforge-range = "[26.1.1,26.1.2)"
-mod.mc_compat = "[26.1.1]"
+deps.neoforge-range = "[26.1.0,26.1.2)"
+mod.mc_compat = "[26.1,26.1.2)"
 
 [neoforge."26.1.2"]
 deps.neoforge = "26.1.2.130"
-deps.neoforge-range = "[26.1.2,26.1.3)"
-mod.mc_compat = "[26.1.2]"
+deps.neoforge-range = "[26.1.2,26.3)"
+mod.mc_compat = "[26.1.2,26.2]"
 
 [neoforge."26.2"]
 deps.neoforge = "26.2.0.95"
-deps.neoforge-range = "[26.2,26.3)"
-mod.mc_compat = "[26.2]"
+deps.neoforge-range = "[26.1.2,26.3)"
+mod.mc_compat = "[26.1.2,26.2]"
 
 [neoforge."26.3"]
 deps.neoforge = "26.3.0.118"
@@ -211,15 +219,15 @@ mod.mc_compat = "[26.3]"
 
 [forge."1.20"]
 deps.forge = "46.0.14"
-deps.forge-range = "[46,47)"
+deps.forge-range = "[46,48)"
 deps.pack-format = "15"
-mod.mc_compat = "[1.20]"
+mod.mc_compat = "[1.20,1.20.1]"
 
 [forge."1.20.1"]
 deps.forge = "47.4.29"
-deps.forge-range = "[47,48)"
+deps.forge-range = "[46,48)"
 deps.pack-format = "15"
-mod.mc_compat = "[1.20.1]"
+mod.mc_compat = "[1.20,1.20.1]"
 
 [forge."1.20.6"]
 deps.forge = "50.2.15"
@@ -241,15 +249,15 @@ mod.mc_compat = "[1.21.1]"
 
 [forge."1.21.3"]
 deps.forge = "53.1.16"
-deps.forge-range = "[53,54)"
-deps.pack-format = "57"
-mod.mc_compat = "[1.21.3]"
+deps.forge-range = "[53,55)"
+deps.pack-format = "57-61"
+mod.mc_compat = "[1.21.3,1.21.4]"
 
 [forge."1.21.4"]
 deps.forge = "54.1.22"
-deps.forge-range = "[54,55)"
-deps.pack-format = "61"
-mod.mc_compat = "[1.21.4]"
+deps.forge-range = "[53,55)"
+deps.pack-format = "57-61"
+mod.mc_compat = "[1.21.3,1.21.4]"
 
 [forge."1.21.5"]
 deps.forge = "55.1.18"
@@ -259,15 +267,15 @@ mod.mc_compat = "[1.21.5]"
 
 [forge."1.21.6"]
 deps.forge = "56.0.9"
-deps.forge-range = "[56,57)"
-deps.pack-format = "80"
-mod.mc_compat = "[1.21.6]"
+deps.forge-range = "[56,58)"
+deps.pack-format = "80-81"
+mod.mc_compat = "[1.21.6,1.21.7]"
 
 [forge."1.21.7"]
 deps.forge = "57.0.3"
-deps.forge-range = "[57,58)"
-deps.pack-format = "81"
-mod.mc_compat = "[1.21.7]"
+deps.forge-range = "[56,58)"
+deps.pack-format = "80-81"
+mod.mc_compat = "[1.21.6,1.21.7]"
 
 [forge."1.21.8"]
 deps.forge = "58.1.26"
@@ -277,15 +285,15 @@ mod.mc_compat = "[1.21.8]"
 
 [forge."1.21.9"]
 deps.forge = "59.0.5"
-deps.forge-range = "[59,60)"
+deps.forge-range = "[59,61)"
 deps.pack-format = "88"
-mod.mc_compat = "[1.21.9]"
+mod.mc_compat = "[1.21.9,1.21.10]"
 
 [forge."1.21.10"]
 deps.forge = "60.1.18"
-deps.forge-range = "[60,61)"
+deps.forge-range = "[59,61)"
 deps.pack-format = "88"
-mod.mc_compat = "[1.21.10]"
+mod.mc_compat = "[1.21.9,1.21.10]"
 
 [forge."1.21.11"]
 deps.forge = "61.2.5"
@@ -295,27 +303,27 @@ mod.mc_compat = "[1.21.11]"
 
 [forge."26.1"]
 deps.forge = "62.0.9"
-deps.forge-range = "[62,63)"
-deps.pack-format = "101"
-mod.mc_compat = "[26.1]"
+deps.forge-range = "[62,66)"
+deps.pack-format = "101-107"
+mod.mc_compat = "[26.1,26.2]"
 
 [forge."26.1.1"]
 deps.forge = "63.0.2"
-deps.forge-range = "[63,64)"
-deps.pack-format = "101"
-mod.mc_compat = "[26.1.1]"
+deps.forge-range = "[62,66)"
+deps.pack-format = "101-107"
+mod.mc_compat = "[26.1,26.2]"
 
 [forge."26.1.2"]
 deps.forge = "64.1.6"
-deps.forge-range = "[64,65)"
-deps.pack-format = "101"
-mod.mc_compat = "[26.1.2]"
+deps.forge-range = "[62,66)"
+deps.pack-format = "101-107"
+mod.mc_compat = "[26.1,26.2]"
 
 [forge."26.2"]
 deps.forge = "65.1.6"
-deps.forge-range = "[65,66)"
-deps.pack-format = "107"
-mod.mc_compat = "[26.2]"
+deps.forge-range = "[62,66)"
+deps.pack-format = "101-107"
+mod.mc_compat = "[26.1,26.2]"
 
 [forge."26.3"]
 deps.forge = "66.1.9"

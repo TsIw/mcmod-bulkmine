@@ -14,9 +14,10 @@ Needs two environment variables for --check and --upload:
 
 The version comes from [mod] version in stonecutter.properties.toml and the
 changelog from curseforge/changelog.md, so nothing here changes per release.
-Each jar is tagged with its loader, its one Minecraft version, its Java
-version and both sides; Fabric jars also declare Fabric API as required.
-The Forge 1.20.1 jar is tagged NeoForge too, since it runs there as is.
+Each jar is tagged with its loader, every Minecraft version it serves (see
+tools/jargroups.py), its Java version and both sides; Fabric jars also
+declare Fabric API as required. The Forge jar for 1.20.1 is tagged NeoForge
+too, since it runs there as is.
 
 Uploads are recorded in build/curseforge/uploaded-<version>.txt, so running
 --upload again after a failure only sends what is still missing.
@@ -27,17 +28,16 @@ Standard library only. Progress goes to stdout as it happens.
 import argparse
 import json
 import os
-import re
 import sys
-import tomllib
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
+import jargroups
+
 API = "https://minecraft.curseforge.com/api"
 ROOT = Path(__file__).resolve().parent.parent
-JAR = re.compile(r"^bulkmine-(?P<version>[^+]+)\+(?P<loader>fabric|neoforge|forge)-(?P<mc>[\d.]+)\.jar$")
 LOADER_NAMES = {"fabric": "Fabric", "neoforge": "NeoForge", "forge": "Forge"}
 
 
@@ -46,8 +46,7 @@ def log(message: str) -> None:
 
 
 def mod_version() -> str:
-	with open(ROOT / "stonecutter.properties.toml", "rb") as f:
-		return tomllib.load(f)["mod"]["version"]
+	return jargroups.mod_version()
 
 
 def java_for(mc: str) -> int:
@@ -59,36 +58,34 @@ def java_for(mc: str) -> int:
 	return 17
 
 
-def plan(version: str, only: str | None) -> list[dict]:
-	folder = ROOT / "dist" / version
+def plan(version: str, only: str | None, folder: Path) -> list[dict]:
 	if not folder.is_dir():
 		sys.exit(f"{folder} does not exist -- run build.bat (or tools/buildall.sh) first")
 
 	entries = []
-	for jar in sorted(folder.glob("*.jar")):
-		m = JAR.match(jar.name)
-		if not m or m["version"] != version:
-			log(f"skipping {jar.name}: not a {version} jar")
-			continue
+	for loader, mcs in jargroups.groups():
+		jar = folder / jargroups.jar_name(version, loader, mcs)
 		if only and only not in jar.name:
 			continue
-		loader, mc = m["loader"], m["mc"]
+		if not jar.is_file():
+			sys.exit(f"{jar} is missing -- run build.bat (or tools/buildall.sh) first")
 		loaders = [LOADER_NAMES[loader]]
-		if loader == "forge" and mc == "1.20.1":
+		if loader == "forge" and "1.20.1" in mcs:
 			loaders.append("NeoForge")
+		label = mcs[0] if len(mcs) == 1 else f"{mcs[0]}–{mcs[-1]}"
 		entries.append({
 			"path": jar,
-			"display": f"BulkMine {version} ({LOADER_NAMES[loader]} {mc})",
-			"mc": mc,
+			"display": f"BulkMine {version} ({LOADER_NAMES[loader]} {label})",
+			"mcs": mcs,
 			"loaders": loaders,
-			"java": f"Java {java_for(mc)}",
+			"java": f"Java {java_for(mcs[0])}",
 			"fabric": loader == "fabric",
 		})
 	if not entries:
 		sys.exit("no jars matched")
 	# Oldest Minecraft first, so the newest version ends up as the project's
 	# latest file.
-	entries.sort(key=lambda e: (tuple(int(p) for p in e["mc"].split(".")), e["loaders"][0]))
+	entries.sort(key=lambda e: (jargroups.vkey(e["mcs"][-1]), e["loaders"][0]))
 	return entries
 
 
@@ -129,7 +126,7 @@ class Tags:
 		return self.by_kind.get(kind, {}).get(name)
 
 	def resolve(self, entry: dict) -> tuple[list[int], list[str]]:
-		wanted = [("minecraft", entry["mc"])]
+		wanted = [("minecraft", mc) for mc in entry["mcs"]]
 		wanted += [("modloader", name) for name in entry["loaders"]]
 		wanted += [("java", entry["java"]), ("environment", "Client"), ("environment", "Server")]
 		ids, missing = [], []
@@ -162,19 +159,20 @@ def main() -> None:
 	mode.add_argument("--check", action="store_true", help="resolve tags against CurseForge, upload nothing")
 	mode.add_argument("--upload", action="store_true", help="upload for real")
 	parser.add_argument("--only", help="only jars whose file name contains this")
+	parser.add_argument("--dist", type=Path, help="folder of the jars (default dist/<version>)")
 	args = parser.parse_args()
 	# The changelog is bilingual; a Windows console defaults to cp932.
 	sys.stdout.reconfigure(encoding="utf-8")
 
 	version = mod_version()
-	entries = plan(version, args.only)
+	entries = plan(version, args.only, args.dist or ROOT / "dist" / version)
 	changelog_file = ROOT / "curseforge" / "changelog.md"
 	changelog = changelog_file.read_text(encoding="utf-8").strip()
 
 	log(f"BulkMine {version}: {len(entries)} jar(s)")
 	for e in entries:
 		extra = " + requires Fabric API" if e["fabric"] else ""
-		log(f"  {e['path'].name:44} {e['mc']:8} {'/'.join(e['loaders']):16} {e['java']}{extra}")
+		log(f"  {e['path'].name:46} {', '.join(e['mcs']):30} {'/'.join(e['loaders']):16} {e['java']}{extra}")
 	log(f"changelog ({changelog_file.relative_to(ROOT)}):\n{changelog}")
 
 	if not (args.check or args.upload):

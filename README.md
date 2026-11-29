@@ -34,7 +34,7 @@ Fabric では **Fabric API**（遊ぶ Minecraft バージョン用のもの）�
 
 ## 導入
 
-遊ぶ Minecraft のバージョンとローダーに合った jar を `mods` フォルダに入れます。jar の名前は `bulkmine-<バージョン>+<ローダー>-<Minecraft>.jar` です（例：Fabric の 1.21.1 なら `bulkmine-1.4.0+fabric-1.21.1.jar`）。jar はそれぞれ、名前にある Minecraft のバージョンでだけ動きます。
+遊ぶ Minecraft のバージョンとローダーに合った jar を `mods` フォルダに入れます。jar の名前は `bulkmine-<バージョン>+<ローダー>-<Minecraft>.jar` です。いくつかのバージョンで共通の jar は `<最初>-<最後>` の形で、その範囲のバージョンで動きます（例：Fabric の 1.21.7 なら `bulkmine-<バージョン>+fabric-1.21.6-1.21.8.jar`）。名前にないバージョンでは動きません。
 
 **マルチプレイではサーバー側にも必須です。** 破壊処理と設定はすべてサーバーが持っているため、クライアントにだけ入れた状態でサーバーに接続すると、HUDが「非対応」と表示され機能は動きません。サーバーとクライアントには、同じローダー用の BulkMine を入れてください。シングルプレイでは意識する必要はありません。
 
@@ -337,7 +337,7 @@ Stonecutter の置換（`stonecutter.gradle.kts` の `replacements`）は `Ident
 build.bat
 ```
 
-全ノードのサーバーテストを実行し、すべて通ったら全ノードの jar を作って `dist\<バージョン>\` に集めます。jar の名前は `bulkmine-<バージョン>+<ローダー>-<Minecraft>.jar` です。テストが1件でも落ちた場合 `dist\` には触りません。バージョンは `stonecutter.properties.toml` の `[mod] version` から読み取ります。
+全ノードのサーバーテストを実行し、すべて通ったら全ノードの jar を作って `dist\<バージョン>\` に集めます。jar の名前は `bulkmine-<バージョン>+<ローダー>-<Minecraft>.jar` です。コンパイル結果がまったく同じになる隣り合ったバージョンは1つの jar にまとめ、`<最初>-<最後>` の名前にします（どれをまとめるかは `stonecutter.properties.toml` の対応範囲 `mod.mc_compat` で決め、`tools/jargroups.py` が jar が本当に同一かを確かめてから1つだけ出します。違っていれば止まるので、そのグループを分けてください）。テストが1件でも落ちた場合 `dist\` には触りません。バージョンは `stonecutter.properties.toml` の `[mod] version` から読み取ります。
 
 テストを飛ばす場合は `build.bat --no-tests` です。
 

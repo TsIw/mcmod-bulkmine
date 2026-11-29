@@ -123,6 +123,10 @@ public final class ClientDriver {
 		plan.add(new Step("a moment in the world", ticks(40), () -> {
 			check(ClientState.serverSupported(), "the client does not see the mod on its own single-player server");
 			check(!ClientState.isEnabled(), "the toggle started on");
+			// A pack.mcmeta the game rejects drops the mod's assets silently,
+			// leaving the HUD to show raw keys.
+			check(net.minecraft.locale.Language.getInstance().has("bulkmine.hud.on"),
+					"the mod's translations were not loaded");
 			check("key.keyboard.v".equals(ClientKeys.TOGGLE.getDefaultKey().getName()),
 					"the toggle's default key is " + ClientKeys.TOGGLE.getDefaultKey().getName());
 			drawnBefore = BulkMineHud.timesDrawn();

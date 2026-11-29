@@ -24,6 +24,31 @@ stonecutter parameters {
 	}
 }
 
+// The Minecraft versions a build's jar is labelled with: its own, or the first
+// and last of the builds of its loader that share its mod.mc_compat, since
+// those ship as one jar (see stonecutter.properties.toml, tools/jargroups.py).
+val compatOf: Map<String, String> = run {
+	val text = file("stonecutter.properties.toml").readText().replace("\r\n", "\n")
+	val section = Regex("""(?m)^\[(\w+)\."([\d.]+)"]\n((?:(?!\[).*\n?)*)""")
+	val compat = Regex("""(?m)^mod\.mc_compat = "(.*)"$""")
+	section.findAll(text).mapNotNull { m ->
+		compat.find(m.groupValues[3])?.let { "${m.groupValues[2]}-${m.groupValues[1]}" to it.groupValues[1] }
+	}.toMap()
+}
+fun versionKey(mc: String) = mc.split('.').map { it.toInt() }.let { p -> (0 until 4).map { p.getOrElse(it) { 0 } } }
+val byVersion = Comparator<String> { a, b ->
+	versionKey(a).zip(versionKey(b)).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: 0
+}
+subprojects {
+	val mc = name.substringBeforeLast('-')
+	val loader = name.substringAfterLast('-')
+	val group = rootProject.subprojects.map { it.name }
+			.filter { it.substringAfterLast('-') == loader && compatOf[it] != null && compatOf[it] == compatOf[name] }
+			.map { it.substringBeforeLast('-') }
+			.sortedWith(byVersion)
+	extra["mcLabel"] = if (group.size > 1) "${group.first()}-${group.last()}" else mc
+}
+
 // A development run that hangs -- a test server that never starts its tests,
 // a client stuck on a screen -- is stopped after twenty minutes, so the other
 // builds of a parallel test run (tools/testall.sh) still finish.

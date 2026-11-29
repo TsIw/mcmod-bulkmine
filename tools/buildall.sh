@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the mod jar of every Minecraft version and loader (or of the ones
 # given as arguments) and collects them in dist/<version>/, named
-# bulkmine-<version>+<loader>-<minecraft>.jar.
+# bulkmine-<version>+<loader>-<minecraft>.jar -- or <first>-<last> for
+# versions that share one jar (stonecutter.properties.toml says which).
 #
 #   tools/buildall.sh                every build in settings.gradle.kts
 #   tools/buildall.sh 1.20.1-forge   just that one
@@ -37,23 +38,11 @@ if ! ./gradlew "${tasks[@]}" --parallel --console=plain > "$log" 2>&1; then
 	exit 1
 fi
 
-out="dist/$version"
-mkdir -p "$out"
-missing=0
-for node in "${nodes[@]}"; do
-	loader=${node##*-}
-	minecraft=${node%-*}
-	jar="versions/$node/build/libs/bulkmine-$version+$loader-$minecraft.jar"
-	if [ -f "$jar" ]; then
-		cp "$jar" "$out/"
-	else
-		echo "[buildall] $node: no $jar" >&2
-		missing=$((missing + 1))
-	fi
-done
-
-if [ $missing -gt 0 ]; then
-	echo "[buildall] $missing jars missing" >&2
-	exit 1
+# One jar per group of builds that share a range (see jargroups.py), after
+# checking the group's jars really are identical. OUT= overrides the folder.
+out="${OUT:-dist/$version}"
+if [ $# -gt 0 ]; then
+	python tools/jargroups.py collect "$out" "${nodes[@]}"
+else
+	python tools/jargroups.py collect "$out"
 fi
-echo "[buildall] done -- ${#nodes[@]} jars in $out"
