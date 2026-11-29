@@ -16,7 +16,7 @@ A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 
 #### ⛏️ Cube mining
 
-With a pickaxe or shovel, mines a cube centred on the block you hit (3×3×2 by default), leaving out the layers below that block. Turn on `cubeBelow` to take the whole cube (3×3×3).
+With a pickaxe or shovel, mines a cube centred on the block you hit (3×3×2 by default), leaving out the layers below that block. Turn on `cubeBelow` to take the whole cube (3×3×3), or `cubeSameBlock` to take only blocks like the one you hit.
 
 #### 🪓 Tree felling
 
@@ -26,6 +26,7 @@ Hit a log with an axe to fell that tree's logs and leaves together.
 - Trees are told apart by kind: cutting an oak leaves the birch next to it intact.
 - Giant spruce and giant jungle trees around 30 blocks tall come down from the base.
 - Nothing below the block you hit is cut. Turn on `treeBelow` to take the stump and roots too.
+- Only the tree's own leaves are cut. Turn on `treeOtherLeaves` to take the touching leaves of other trees too.
 
 #### 🍃 Leaf clearing
 
@@ -71,6 +72,8 @@ Works in single player even with cheats off.
 | `/bulkmine config size <1-15>` | Change your cube size (odd numbers only) |
 | `/bulkmine config cubeBelow <on/off>` | Also dig the layers below the cursor (off by default) |
 | `/bulkmine config treeBelow <on/off>` | Also fell and clear below the block you hit (off by default) |
+| `/bulkmine config cubeSameBlock <on/off>` | Dig only blocks like the one you hit (off by default) |
+| `/bulkmine config treeOtherLeaves <on/off>` | Also cut other trees' leaves when felling and clearing (off by default) |
 
 #### 🛡️ Operators
 
@@ -111,7 +114,7 @@ Always in single player; permission level 2 or higher on a server.
 
 #### ⛏️ 立方範囲の採掘
 
-叩いたブロックより下の層を除き、つるはし・シャベルで、カーソルを中心とした立方範囲（既定 3×3×2）をまとめて掘ります。`cubeBelow` をONにすると下の層も含めて掘ります（3×3×3）。
+叩いたブロックより下の層を除き、つるはし・シャベルで、カーソルを中心とした立方範囲（既定 3×3×2）をまとめて掘ります。`cubeBelow` をONにすると下の層も含めて掘ります（3×3×3）。`cubeSameBlock` をONにすると、叩いたブロックと同じブロックだけを掘ります。
 
 #### 🪓 木の一括伐採
 
@@ -121,6 +124,7 @@ Always in single player; permission level 2 or higher on a server.
 - 木は種類ごとに区別されます。オークを切っても隣のシラカバは削れません。
 - 高さ30前後の巨大トウヒや巨大ジャングルも根元から倒れます。
 - 叩いた高さより下は残します。`treeBelow` をONにすると切り株や根も刈ります。
+- 刈るのはその木自身の葉だけです。`treeOtherLeaves` をONにすると、接している別の木の葉も刈ります。
 
 #### 🍃 葉の一括刈り
 
@@ -166,6 +170,8 @@ BulkMineの設定はコマンドから変更することができます。
 | `/bulkmine config size <1-15>` | 自分の立方サイズを変更（奇数のみ） |
 | `/bulkmine config cubeBelow <on/off>` | 立方範囲でカーソルより下の層も掘る（既定 off） |
 | `/bulkmine config treeBelow <on/off>` | 伐採・葉・根で叩いた位置より下も刈る（既定 off） |
+| `/bulkmine config cubeSameBlock <on/off>` | 立方範囲でカーソルと同じブロックだけを掘る（既定 off） |
+| `/bulkmine config treeOtherLeaves <on/off>` | 伐採・葉で別の種類の木の葉も刈る（既定 off） |
 
 #### 🛡️ 管理用
 

@@ -165,6 +165,76 @@ public class BulkMineGameTests {
 	}
 
 	@BulkTest
+	public void cubeSameBlockKeepsToTheBlockThatWasHit(final TestContext helper) {
+		// A paxel, so the cube would otherwise take the dirt as well.
+		ServerPlayer player = preparePlayer(helper, Items.NETHERITE_PICKAXE);
+		registerTool(Items.NETHERITE_PICKAXE, Role.ALL);
+		PlayerSettings.setCubeSameBlock(player, true);
+		BlockPos origin = new BlockPos(3, 3, 3);
+		fill(helper, origin, 1, Blocks.STONE);
+
+		BlockPos deepslate = origin.offset(1, 0, 0);
+		BlockPos andesite = origin.offset(0, 1, 0);
+		BlockPos dirt = origin.offset(-1, 0, 1);
+		BlockPos ore = origin.offset(1, 1, 1);
+		helper.setBlock(deepslate, Blocks.DEEPSLATE);
+		helper.setBlock(andesite, Blocks.ANDESITE);
+		helper.setBlock(dirt, Blocks.DIRT);
+		helper.setBlock(ore, Blocks.IRON_ORE);
+
+		mine(helper, player, origin);
+
+		helper.assertBlockNotPresent(Blocks.STONE, origin.offset(-1, 0, -1));
+		helper.assertBlockNotPresent(Blocks.STONE, origin.offset(1, 1, -1));
+		helper.assertBlockPresent(Blocks.DEEPSLATE, deepslate);
+		helper.assertBlockPresent(Blocks.ANDESITE, andesite);
+		helper.assertBlockPresent(Blocks.DIRT, dirt);
+		helper.assertBlockPresent(Blocks.IRON_ORE, ore);
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void cubeTakesEveryKindUnlessToldOtherwise(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
+		BlockPos origin = new BlockPos(3, 3, 3);
+		fill(helper, origin, 1, Blocks.STONE);
+
+		BlockPos deepslate = origin.offset(1, 0, 0);
+		BlockPos ore = origin.offset(1, 1, 1);
+		helper.setBlock(deepslate, Blocks.DEEPSLATE);
+		helper.setBlock(ore, Blocks.IRON_ORE);
+
+		mine(helper, player, origin);
+
+		helper.assertBlockNotPresent(Blocks.DEEPSLATE, deepslate);
+		helper.assertBlockNotPresent(Blocks.IRON_ORE, ore);
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void commandsTurnTheKindSettingsOnAndOff(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
+		net.minecraft.commands.Commands commands = helper.getLevel().getServer().getCommands();
+
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "bulkmine config cubeSameBlock on");
+		helper.assertTrue(PlayerSettings.cubeSameBlock(player), "cubeSameBlock on did not take");
+		helper.assertTrue(!PlayerSettings.treeOtherLeaves(player), "cubeSameBlock on also changed treeOtherLeaves");
+
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "bulkmine config treeOtherLeaves on");
+		helper.assertTrue(PlayerSettings.treeOtherLeaves(player), "treeOtherLeaves on did not take");
+
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "bulkmine config cubeSameBlock off");
+		helper.assertTrue(!PlayerSettings.cubeSameBlock(player), "cubeSameBlock off did not take");
+		helper.assertTrue(PlayerSettings.treeOtherLeaves(player), "cubeSameBlock off also changed treeOtherLeaves");
+
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "bulkmine config treeOtherLeaves off");
+		helper.assertTrue(!PlayerSettings.treeOtherLeaves(player), "treeOtherLeaves off did not take");
+		helper.assertTrue(!PlayerSettings.cubeBelow(player) && !PlayerSettings.treeBelow(player),
+				"the kind settings changed a below setting");
+		helper.succeed();
+	}
+
+	@BulkTest
 	public void cubeShapeIsEighteenPositions(final TestContext helper) {
 		List<BlockPos> positions = CubeMiner.collect(BlockPos.ZERO, 3, false);
 		// 3x3x2 minus the origin, which vanilla already broke.
@@ -736,6 +806,8 @@ public class BulkMineGameTests {
 		PlayerSettings.setCubeSize(player, 7);
 		PlayerSettings.setCubeBelow(player, true);
 		PlayerSettings.setTreeBelow(player, true);
+		PlayerSettings.setCubeSameBlock(player, true);
+		PlayerSettings.setTreeOtherLeaves(player, true);
 
 		String saved = savedFile();
 		// Drops everything held in memory and reads the world's file back.
@@ -746,6 +818,8 @@ public class BulkMineGameTests {
 		helper.assertTrue(PlayerSettings.cubeSize(player) == 7, "cube size was lost: " + PlayerSettings.cubeSize(player));
 		helper.assertTrue(PlayerSettings.cubeBelow(player), "cubeBelow was lost");
 		helper.assertTrue(PlayerSettings.treeBelow(player), "treeBelow was lost");
+		helper.assertTrue(PlayerSettings.cubeSameBlock(player), "cubeSameBlock was lost");
+		helper.assertTrue(PlayerSettings.treeOtherLeaves(player), "treeOtherLeaves was lost");
 		helper.succeed();
 	}
 
@@ -771,6 +845,8 @@ public class BulkMineGameTests {
 		helper.assertTrue(PlayerSettings.cubeSize(player) == config().defaultCubeSize, "a new player has a size of their own");
 		helper.assertTrue(!PlayerSettings.cubeBelow(player) && !PlayerSettings.treeBelow(player),
 				"a new player started with a below setting on");
+		helper.assertTrue(!PlayerSettings.cubeSameBlock(player) && !PlayerSettings.treeOtherLeaves(player),
+				"a new player started with a kind setting on");
 		helper.succeed();
 	}
 

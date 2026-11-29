@@ -96,6 +96,11 @@ public final class BlockWhitelist {
 		return found;
 	}
 
+	/** Every tree, file-managed ones first, then the custom group. */
+	public static List<TreeGroup> allGroups() {
+		return groups;
+	}
+
 	/**
 	 * The file-managed tree that already claims this block in any role, or
 	 * null. Commands refuse such blocks: adding one to the custom group would

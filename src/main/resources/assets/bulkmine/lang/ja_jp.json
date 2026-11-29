@@ -18,6 +18,10 @@
 	"bulkmine.command.cube_below.off": "立方範囲で、カーソルより下の層は掘りません",
 	"bulkmine.command.tree_below.on": "伐採・葉・根で、叩いた位置より下も刈ります",
 	"bulkmine.command.tree_below.off": "伐採・葉・根で、叩いた位置より下は残します",
+	"bulkmine.command.cube_same_block.on": "立方範囲で、カーソルと同じブロックだけを掘ります",
+	"bulkmine.command.cube_same_block.off": "立方範囲で、対象のブロックをすべて掘ります",
+	"bulkmine.command.tree_other_leaves.on": "伐採・葉で、別の種類の木の葉も刈ります",
+	"bulkmine.command.tree_other_leaves.off": "伐採・葉で、その木自身の葉だけを刈ります",
 
 	"bulkmine.command.tool.added": "%s を %s として登録しました",
 	"bulkmine.command.tool.removed": "%s を削除しました",

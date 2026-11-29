@@ -73,6 +73,65 @@ public class TreeGameTests {
 	}
 
 	@BulkTest
+	public void otherLeavesTakesAnotherTreesLeavesWhenFelling(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
+		PlayerSettings.setTreeOtherLeaves(player, true);
+
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.OAK_LOG);
+		helper.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LOG);
+		helper.setBlock(new BlockPos(3, 2, 2), Blocks.OAK_LEAVES);
+		helper.setBlock(new BlockPos(1, 2, 2), Blocks.BIRCH_LEAVES);
+		helper.setBlock(new BlockPos(2, 2, 3), Blocks.RED_MUSHROOM_BLOCK);
+		helper.setBlock(new BlockPos(2, 2, 1), placed(Blocks.SPRUCE_LEAVES));
+		// Other trees' logs are still never felled.
+		helper.setBlock(new BlockPos(3, 3, 2), Blocks.BIRCH_LOG);
+
+		mine(helper, player, new BlockPos(2, 1, 2));
+
+		helper.assertBlockNotPresent(Blocks.OAK_LEAVES, new BlockPos(3, 2, 2));
+		helper.assertBlockNotPresent(Blocks.BIRCH_LEAVES, new BlockPos(1, 2, 2));
+		helper.assertBlockNotPresent(Blocks.RED_MUSHROOM_BLOCK, new BlockPos(2, 2, 3));
+		// Placed leaves are kept apart all the same.
+		helper.assertBlockPresent(Blocks.SPRUCE_LEAVES, new BlockPos(2, 2, 1));
+		helper.assertBlockPresent(Blocks.BIRCH_LOG, new BlockPos(3, 3, 2));
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void otherLeavesTakesAnotherTreesLeavesWhenClearing(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
+		PlayerSettings.setTreeOtherLeaves(player, true);
+
+		helper.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LEAVES);
+		helper.setBlock(new BlockPos(3, 2, 2), Blocks.BIRCH_LEAVES);
+		helper.setBlock(new BlockPos(4, 2, 2), Blocks.SPRUCE_LEAVES);
+		// Still never below the hit leaf.
+		helper.setBlock(new BlockPos(3, 1, 2), Blocks.BIRCH_LEAVES);
+
+		mine(helper, player, new BlockPos(2, 2, 2));
+
+		helper.assertBlockNotPresent(Blocks.BIRCH_LEAVES, new BlockPos(3, 2, 2));
+		helper.assertBlockNotPresent(Blocks.SPRUCE_LEAVES, new BlockPos(4, 2, 2));
+		helper.assertBlockPresent(Blocks.BIRCH_LEAVES, new BlockPos(3, 1, 2));
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void clearingLeavesKeepsToTheTreeUnlessToldOtherwise(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_HOE);
+
+		helper.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LEAVES);
+		helper.setBlock(new BlockPos(3, 2, 2), Blocks.OAK_LEAVES);
+		helper.setBlock(new BlockPos(2, 2, 3), Blocks.BIRCH_LEAVES);
+
+		mine(helper, player, new BlockPos(2, 2, 2));
+
+		helper.assertBlockNotPresent(Blocks.OAK_LEAVES, new BlockPos(3, 2, 2));
+		helper.assertBlockPresent(Blocks.BIRCH_LEAVES, new BlockPos(2, 2, 3));
+		helper.succeed();
+	}
+
+	@BulkTest
 	public void aDarkOakNoLongerEatsTheMushroomBesideIt(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_AXE);
 

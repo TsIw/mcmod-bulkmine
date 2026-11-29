@@ -76,7 +76,8 @@ public final class BreakHandler {
 		Set<Role> roles = ToolRegistry.rolesOf(tool);
 
 		Reach reach = new Reach(PlayerSettings.cubeSize(serverPlayer),
-				PlayerSettings.cubeBelow(serverPlayer), PlayerSettings.treeBelow(serverPlayer));
+				PlayerSettings.cubeBelow(serverPlayer), PlayerSettings.treeBelow(serverPlayer),
+				PlayerSettings.cubeSameBlock(serverPlayer), PlayerSettings.treeOtherLeaves(serverPlayer));
 		List<BlockPos> targets = selectTargets(serverLevel, pos, state, roles, config, reach, tool);
 		if (targets.isEmpty()) {
 			return;
@@ -91,13 +92,21 @@ public final class BreakHandler {
 	}
 
 	/**
-	 * How far one player's swing goes: their cube size, and whether the cube
-	 * and the tree searches take what lies below the block that was hit.
+	 * How far one player's swing goes: their cube size, whether the cube and
+	 * the tree searches take what lies below the block that was hit, whether
+	 * the cube keeps to the kind of block that was hit, and whether the tree
+	 * searches take other trees' leaves along with their own.
 	 */
-	private record Reach(int cubeSize, boolean cubeBelow, boolean treeBelow) {
+	private record Reach(int cubeSize, boolean cubeBelow, boolean treeBelow,
+			boolean cubeSameBlock, boolean treeOtherLeaves) {
 		/** The lowest height a tree search may touch, starting from this block. */
 		int treeFloor(final BlockPos origin) {
 			return treeBelow ? TreeFeller.NO_FLOOR : origin.getY();
+		}
+
+		/** Whose leaves a search starting on these trees may take. */
+		List<TreeGroup> leafGroups(final List<TreeGroup> own) {
+			return treeOtherLeaves ? BlockWhitelist.allGroups() : own;
 		}
 	}
 
@@ -148,7 +157,13 @@ public final class BreakHandler {
 
 			targets = new ArrayList<>();
 			for (BlockPos candidate : CubeMiner.collect(origin, reach.cubeSize(), reach.cubeBelow())) {
-				Set<Role> needed = BlockWhitelist.cubeRolesFor(level.getBlockState(candidate));
+				BlockState found = level.getBlockState(candidate);
+				// The same block, not the same role: stone and deepslate, or an
+				// ore and the stone around it, are told apart.
+				if (reach.cubeSameBlock() && !found.is(state.getBlock())) {
+					continue;
+				}
+				Set<Role> needed = BlockWhitelist.cubeRolesFor(found);
 				if (!needed.isEmpty() && overlaps(needed, roles)) {
 					targets.add(candidate);
 				}
@@ -206,7 +221,7 @@ public final class BreakHandler {
 					level, seeds, group, TreeFeller.NO_FLOOR, origin, config.treeRadius, config.maxRoots));
 		}
 		if (config.breakLeaves) {
-			targets.addAll(TreeFeller.collectLeaves(level, seeds, grownLeafOf(List.of(group), config),
+			targets.addAll(TreeFeller.collectLeaves(level, seeds, grownLeafOf(reach.leafGroups(List.of(group)), config),
 					TreeFeller.NO_FLOOR, config.leafDistance, config.maxLeaves));
 		}
 		return targets;
@@ -242,7 +257,7 @@ public final class BreakHandler {
 		targets.addAll(TreeFeller.collectTreeRoots(
 				level, rootSeeds, group, floor, trunk, config.treeRadius, config.maxRoots));
 		if (config.breakLeaves) {
-			targets.addAll(TreeFeller.collectLeaves(level, logs, grownLeafOf(List.of(group), config),
+			targets.addAll(TreeFeller.collectLeaves(level, logs, grownLeafOf(reach.leafGroups(List.of(group)), config),
 					TreeFeller.NO_FLOOR, config.leafDistance, config.maxLeaves));
 		}
 		return targets;
@@ -250,16 +265,18 @@ public final class BreakHandler {
 
 	/**
 	 * Leaves joined to the hit one, at or above it unless the player takes
-	 * what is below as well. Starting from a placed
+	 * what is below as well; of the hit leaf's own trees, or of any tree when
+	 * the player takes other trees' leaves too. Starting from a placed
 	 * leaf reaches grown ones too; starting from a grown one never reaches a
 	 * placed one, unless the distinction is switched off.
 	 */
 	private static List<BlockPos> fromLeaf(
 			final ServerLevel level, final BlockPos origin, final BlockState state,
 			final List<TreeGroup> groups, final BulkMineConfig.Server config, final Reach reach) {
+		List<TreeGroup> leafGroups = reach.leafGroups(groups);
 		Predicate<BlockState> isLeaf = TreeFeller.isPlaced(state)
-				? candidate -> isLeafOf(groups, candidate)
-				: grownLeafOf(groups, config);
+				? candidate -> isLeafOf(leafGroups, candidate)
+				: grownLeafOf(leafGroups, config);
 		return TreeFeller.collectLeaves(
 				level, List.of(origin), isLeaf, reach.treeFloor(origin), config.leafDistance, config.maxLeaves);
 	}

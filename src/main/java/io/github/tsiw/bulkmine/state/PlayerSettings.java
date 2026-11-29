@@ -52,6 +52,14 @@ public final class PlayerSettings {
 		 */
 		boolean cubeBelow;
 		boolean treeBelow;
+		/**
+		 * Whether the cube takes only blocks of the kind that was hit, and
+		 * whether felling and clearing take other trees' leaves too. Off, as
+		 * the two above, and for the same reason; absent from files written
+		 * before they existed, which reads as off.
+		 */
+		boolean cubeSameBlock;
+		boolean treeOtherLeaves;
 
 		public Entry() {
 		}
@@ -231,6 +239,26 @@ public final class PlayerSettings {
 
 	public static synchronized void setTreeBelow(final ServerPlayer player, final boolean below) {
 		entry(player).treeBelow = below;
+		save();
+	}
+
+	public static synchronized boolean cubeSameBlock(final ServerPlayer player) {
+		Entry entry = find(player);
+		return entry != null && entry.cubeSameBlock;
+	}
+
+	public static synchronized void setCubeSameBlock(final ServerPlayer player, final boolean same) {
+		entry(player).cubeSameBlock = same;
+		save();
+	}
+
+	public static synchronized boolean treeOtherLeaves(final ServerPlayer player) {
+		Entry entry = find(player);
+		return entry != null && entry.treeOtherLeaves;
+	}
+
+	public static synchronized void setTreeOtherLeaves(final ServerPlayer player, final boolean other) {
+		entry(player).treeOtherLeaves = other;
 		save();
 	}
 

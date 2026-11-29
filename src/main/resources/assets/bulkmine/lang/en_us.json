@@ -18,6 +18,10 @@
 	"bulkmine.command.cube_below.off": "The cube no longer digs below the cursor",
 	"bulkmine.command.tree_below.on": "Felling and clearing now go below the block you hit",
 	"bulkmine.command.tree_below.off": "Felling and clearing leave what is below the block you hit",
+	"bulkmine.command.cube_same_block.on": "The cube now digs only blocks like the one you hit",
+	"bulkmine.command.cube_same_block.off": "The cube digs every block it can again",
+	"bulkmine.command.tree_other_leaves.on": "Felling and clearing now take other trees' leaves too",
+	"bulkmine.command.tree_other_leaves.off": "Felling and clearing take only the tree's own leaves",
 
 	"bulkmine.command.tool.added": "Registered %s as %s",
 	"bulkmine.command.tool.removed": "Removed %s",

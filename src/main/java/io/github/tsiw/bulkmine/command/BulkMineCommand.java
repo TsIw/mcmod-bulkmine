@@ -94,7 +94,13 @@ public final class BulkMineCommand {
 						.then(Commands.literal("off").executes(context -> setCubeBelow(context, false))))
 				.then(Commands.literal("treeBelow")
 						.then(Commands.literal("on").executes(context -> setTreeBelow(context, true)))
-						.then(Commands.literal("off").executes(context -> setTreeBelow(context, false)))));
+						.then(Commands.literal("off").executes(context -> setTreeBelow(context, false))))
+				.then(Commands.literal("cubeSameBlock")
+						.then(Commands.literal("on").executes(context -> setCubeSameBlock(context, true)))
+						.then(Commands.literal("off").executes(context -> setCubeSameBlock(context, false))))
+				.then(Commands.literal("treeOtherLeaves")
+						.then(Commands.literal("on").executes(context -> setTreeOtherLeaves(context, true)))
+						.then(Commands.literal("off").executes(context -> setTreeOtherLeaves(context, false)))));
 
 		root.then(Commands.literal("tool")
 				.requires(BulkMineCommand::canManage)
@@ -198,6 +204,22 @@ public final class BulkMineCommand {
 		return 1;
 	}
 
+	private static int setCubeSameBlock(final CommandContext<CommandSourceStack> context, final boolean same)
+			throws CommandSyntaxException {
+		PlayerSettings.setCubeSameBlock(context.getSource().getPlayerOrException(), same);
+		context.getSource().sendSuccess(() -> Component.translatable(
+				same ? "bulkmine.command.cube_same_block.on" : "bulkmine.command.cube_same_block.off"), false);
+		return 1;
+	}
+
+	private static int setTreeOtherLeaves(final CommandContext<CommandSourceStack> context, final boolean other)
+			throws CommandSyntaxException {
+		PlayerSettings.setTreeOtherLeaves(context.getSource().getPlayerOrException(), other);
+		context.getSource().sendSuccess(() -> Component.translatable(
+				other ? "bulkmine.command.tree_other_leaves.on" : "bulkmine.command.tree_other_leaves.off"), false);
+		return 1;
+	}
+
 	/** Your own settings first, then the server values that constrain them. */
 	private static int showConfig(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
@@ -209,6 +231,8 @@ public final class BulkMineCommand {
 		line(source, "cube size", String.valueOf(PlayerSettings.cubeSize(player)));
 		line(source, "cubeBelow", PlayerSettings.cubeBelow(player) ? "on" : "off");
 		line(source, "treeBelow", PlayerSettings.treeBelow(player) ? "on" : "off");
+		line(source, "cubeSameBlock", PlayerSettings.cubeSameBlock(player) ? "on" : "off");
+		line(source, "treeOtherLeaves", PlayerSettings.treeOtherLeaves(player) ? "on" : "off");
 
 		source.sendSuccess(() -> Component.translatable("bulkmine.command.config.server"), false);
 		line(source, "enabled", String.valueOf(server.enabled));
