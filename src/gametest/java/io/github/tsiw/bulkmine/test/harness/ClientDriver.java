@@ -125,8 +125,8 @@ public final class ClientDriver {
 			check(!ClientState.isEnabled(), "the toggle started on");
 			// A pack.mcmeta the game rejects drops the mod's assets silently,
 			// leaving the HUD to show raw keys.
-			check(net.minecraft.locale.Language.getInstance().has("bulkmine.hud.on"),
-					"the mod's translations were not loaded");
+			List<String> untranslated = Translations.missing();
+			check(untranslated.isEmpty(), "the game lacks these of the mod's messages: " + untranslated);
 			check("key.keyboard.v".equals(ClientKeys.TOGGLE.getDefaultKey().getName()),
 					"the toggle's default key is " + ClientKeys.TOGGLE.getDefaultKey().getName());
 			drawnBefore = BulkMineHud.timesDrawn();

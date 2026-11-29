@@ -55,8 +55,9 @@ public class ClientSmokeTest implements FabricClientGameTest {
 			check(context.computeOnClient(minecraft -> ClientState.serverSupported()),
 					"the client does not see the mod on its own single-player server");
 			check(!context.computeOnClient(minecraft -> ClientState.isEnabled()), "the toggle started on");
-			check(context.computeOnClient(minecraft -> net.minecraft.locale.Language.getInstance().has("bulkmine.hud.on")),
-					"the mod's translations were not loaded");
+			java.util.List<String> untranslated = context.computeOnClient(
+					minecraft -> io.github.tsiw.bulkmine.test.harness.Translations.missing());
+			check(untranslated.isEmpty(), "the game lacks these of the mod's messages: " + untranslated);
 
 			// Each press is a round trip: the key asks, the server answers.
 			context.getInput().pressKey(InputConstants.KEY_V);
