@@ -100,7 +100,13 @@ def request(method: str, url: str, token: str, body: bytes | None = None, header
 		req.add_header(key, value)
 	try:
 		with urllib.request.urlopen(req, timeout=120) as resp:
-			return json.loads(resp.read().decode("utf-8"))
+			text = resp.read().decode("utf-8", "replace")
+			try:
+				return json.loads(text)
+			except json.JSONDecodeError:
+				raise SystemExit(
+					f"{method} {url}: HTTP {resp.status} but not JSON "
+					f"(final URL {resp.url}): {text[:300]!r}") from None
 	except urllib.error.HTTPError as e:
 		detail = e.read().decode("utf-8", "replace")
 		raise SystemExit(f"{method} {url} failed: HTTP {e.code} {detail}") from None
@@ -179,6 +185,9 @@ def main() -> None:
 	project = os.environ.get("CURSEFORGE_PROJECT_ID")
 	if not token or not project:
 		sys.exit("set CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID first")
+	if not project.isdigit():
+		sys.exit("CURSEFORGE_PROJECT_ID must be the project's number (\"Project ID\" on the project page), "
+				f"not its name -- got \"{project}\"")
 
 	log("\nfetching CurseForge's version tags...")
 	tags = Tags(token)
