@@ -16,6 +16,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class ClientSmokeTest implements FabricClientGameTest {
 	@Override
 	public void runTest(final ClientGameTestContext context) {
+		// A run for the mod page's pictures (ScreenshotTour) is not a test run.
+		if (System.getProperty("bulkmine.shots") != null) {
+			return;
+		}
 		try {
 			run(context);
 			report("PASS");

@@ -35,6 +35,8 @@ sourceSets.main {
 }
 
 val clientTestApi = stonecutter.eval(minecraft, ">=1.21.4")
+// The mod page's pictures are taken on one version only (ScreenshotTour).
+val screenshotTour = stonecutter.eval(minecraft, ">=26.2")
 
 val gametest: SourceSet = sourceSets.create("gametest") {
 	compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
@@ -50,15 +52,25 @@ val gametest: SourceSet = sourceSets.create("gametest") {
 			exclude("**/test/fabric/ClientSmokeTest.java")
 			exclude("**/test/fabric/DialCheck.java")
 		}
+		if (!screenshotTour) {
+			exclude("**/test/fabric/ScreenshotTour.java")
+		}
 	}
 }
 
 tasks.named<ProcessResources>("processGametestResources") {
 	exclude("META-INF/**", "data/bulkmine_gametest/test_instance/**")
 	inputs.property("legacySettings", legacySettings)
-	if (!legacySettings) {
-		filesMatching("fabric.mod.json") {
-			filter { line -> if (line.contains("AttachmentProbe")) "" else line }
+	inputs.property("screenshotTour", screenshotTour)
+	filesMatching("fabric.mod.json") {
+		filter { line ->
+			when {
+				!legacySettings && line.contains("AttachmentProbe") -> ""
+				// The entry before it then ends the list, with no comma after it.
+				!screenshotTour && line.contains("ClientSmokeTest") -> line.trimEnd().removeSuffix(",")
+				!screenshotTour && line.contains("ScreenshotTour") -> ""
+				else -> line
+			}
 		}
 	}
 }
@@ -102,6 +114,12 @@ loom {
 			client()
 			configName = "Client Game Test"
 			source(gametest)
+			// gradlew runClientGametest -PclientShots [-PshotSize=1280x720]:
+			// the mod page's pictures instead of the test (ScreenshotTour).
+			if (screenshotTour && project.hasProperty("clientShots")) {
+				vmArg("-Dbulkmine.shots=${layout.buildDirectory.get().asFile}/bulkmine-shots")
+				vmArg("-Dbulkmine.shots.size=${findProperty("shotSize") ?: "1920x1080"}")
+			}
 			if (clientTestApi) {
 				vmArg("-Dfabric.client.gametest")
 				vmArg("-Dbulkmine.clienttest.result=${layout.buildDirectory.get().asFile}/bulkmine-client.txt")

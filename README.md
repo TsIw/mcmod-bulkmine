@@ -400,6 +400,7 @@ build.bat
 | `bash tools/testall.sh --client [ノード...]` | クライアントテスト。既定で6並列（`CLIENTS=` で変更）。Minecraft のウィンドウが開く |
 | `bash tools/buildall.sh [ノード...]` | jar のビルドと `dist/` への収集だけ |
 | `python tools/curseforge_upload.py [--check \| --upload] [--only 文字列]` | `dist/<バージョン>/` の jar を CurseForge に上げる。引数なしは一覧表示だけ。`--check` はタグの照合だけ。環境変数 `CURSEFORGE_TOKEN`・`CURSEFORGE_PROJECT_ID` が必要。Changelog は `curseforge/changelog.md` |
+| `gradlew :26.2-fabric:runClientGametest -PclientShots [-PshotSize=1280x720]` と `java tools/ComposeShots.java` | CurseForge 用のスクリーンショットと GIF を作る（下記） |
 
 結果は `build/testall/` の `summary.txt`・`client-summary.txt` と、各ノードの `versions/<ノード>/build/bulkmine-tests.xml`（JUnit 形式）に出ます。
 
@@ -452,6 +453,26 @@ gradlew :26.2-fabric:runSurvey [-PsurveySeeds=100] [-PsurveyForests=25]
 1.21.4 以降の Fabric は Fabric の client game test API（`ClientSmokeTest`）で、それ以外は自前の `ClientDriver` で動かします。どちらも結果を `build/bulkmine-client.txt` に PASS / FAIL で書きます。
 
 並列で動かすと、1.21.4 の Fabric のクライアントが Minecraft の起動中（テクスチャの読み込み）に止まることがあります。BulkMine のテストが始まる前の段階で、単独で流し直すと通ります。
+
+### CurseForge 用のスクリーンショット
+
+`ScreenshotTour`（Fabric 26.2 のクライアントテスト API）が、実際のクライアントで場面を組み立てて撮影します。ゲームはテストが待つ間だけ進むので、2 tick ごとの撮影がそのまま 10 fps の動画になります。採掘はすべて、攻撃ボタンを押し続ける本物の操作です。
+
+```
+gradlew :26.2-fabric:runClientGametest -PclientShots
+java tools/ComposeShots.java
+```
+
+1つ目が `versions/26.2-fabric/build/bulkmine-shots/` に静止画とコマ（`frames/`）を撮り、2つ目がそれを `curseforge/screenshots/` の画像と GIF にまとめます（Java の標準機能だけで、切り出し・並べ・GIF の書き出しを行います）。解像度は既定で 1920×1080、`-PshotSize=1280x720` で変えられます。GIF はその半分の大きさです。
+
+| ファイル | 内容 |
+|---|---|
+| `01-initial.png` / `02-toggle-on.png` | 初期状態（右下 Bulk OFF）、V キーを押した直後（メッセージと Bulk ON:3） |
+| `03-toggle-cycle.png` / `toggle.gif` | V キーでの OFF → ON:3 → ON:5 → OFF の切り替え |
+| `04-durability-warning.png` / `durability-warning.gif` | 耐久が残り2のつるはしで掘ったときの警告 |
+| `05-add-block.png` | `/bulkmine block add minecraft:cyan_terracotta pickaxe` の入力と結果 |
+| `06-stone.png` / `stone.gif`、`07-dirt.png` / `dirt.gif` | 崖に向かって 3×2×2 で掘る（左が前、右が後） |
+| `08-tree.png` / `tree.gif` | 根元を叩いて木を葉まで全部刈る（左が前、右が後）。刈り残しがあれば撮影が失敗する |
 
 ### 実際のサーバーでの確認
 
