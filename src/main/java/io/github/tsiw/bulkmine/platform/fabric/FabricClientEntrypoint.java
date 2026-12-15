@@ -39,15 +39,40 @@ public class FabricClientEntrypoint implements ClientModInitializer {
 				//?} else
 				/*ClientPlayNetworking.send(BulkMinePayloads.TOGGLE_REQUEST_ID, net.fabricmc.fabric.api.networking.v1.PacketByteBufs.empty());*/
 			}
+
+			@Override
+			public boolean canSendDial() {
+				//? if >=1.20.5 {
+				return ClientPlayNetworking.canSend(BulkMinePayloads.DialRequest.TYPE);
+				//?} else
+				/*return ClientPlayNetworking.canSend(BulkMinePayloads.DIAL_REQUEST_ID);*/
+			}
+
+			@Override
+			public void sendDial(final BulkMinePayloads.DialRequest request) {
+				//? if >=1.20.5 {
+				ClientPlayNetworking.send(request);
+				//?} else {
+				/*net.minecraft.network.FriendlyByteBuf buffer = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+				request.write(buffer);
+				ClientPlayNetworking.send(BulkMinePayloads.DIAL_REQUEST_ID, buffer);
+				*///?}
+			}
 		});
 
 		//? if >=1.20.5 {
 		ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.State.TYPE,
 				(payload, context) -> BulkMineClient.onState(payload.enabled(), payload.cubeSize()));
+		ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.DialState.TYPE,
+				(payload, context) -> BulkMineClient.onDialState(payload));
 		//?} else {
 		/*ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.STATE_ID, (client, handler, buffer, sender) -> {
 			BulkMinePayloads.State payload = BulkMinePayloads.State.read(buffer);
 			client.execute(() -> BulkMineClient.onState(payload.enabled(), payload.cubeSize()));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(BulkMinePayloads.DIAL_STATE_ID, (client, handler, buffer, sender) -> {
+			BulkMinePayloads.DialState payload = BulkMinePayloads.DialState.read(buffer);
+			client.execute(() -> BulkMineClient.onDialState(payload));
 		});
 		*///?}
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BulkMineClient.onDisconnect());

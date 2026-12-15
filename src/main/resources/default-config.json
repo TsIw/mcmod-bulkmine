@@ -244,6 +244,15 @@
   // ============================================================
   "client": {
     // TOP_LEFT / TOP_RIGHT / BOTTOM_LEFT / BOTTOM_RIGHT
-    "hudCorner": "BOTTOM_RIGHT"
+    "hudCorner": "BOTTOM_RIGHT",
+
+    // false hides the status line. The message after pressing V stays.
+    // In game: hold V for the dial, then "Status line".
+    "hudVisible": true,
+
+    // true: bulk breaking only while sneaking. Your own choice, so it
+    // applies on any server with this mod, whatever its sneaking rule.
+    // In game: hold V for the dial, then "Sneaking only".
+    "sneakOnly": false
   }
 }

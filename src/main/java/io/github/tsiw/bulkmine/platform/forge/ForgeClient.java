@@ -33,6 +33,17 @@ final class ForgeClient {
 			public void sendToggle() {
 				ForgeNetwork.sendToServer(new BulkMinePayloads.ToggleRequest());
 			}
+
+			@Override
+			public boolean canSendDial() {
+				return Minecraft.getInstance().getConnection() != null
+						&& ForgeNetwork.isDialPresent(Minecraft.getInstance().getConnection().getConnection());
+			}
+
+			@Override
+			public void sendDial(final BulkMinePayloads.DialRequest request) {
+				ForgeNetwork.sendDialToServer(request);
+			}
 		});
 
 		// Mod-bus events before 1.21.9; the game's own bus after. 1.21, 1.21.6
@@ -76,5 +87,9 @@ final class ForgeClient {
 
 	static void onState(final BulkMinePayloads.State message) {
 		BulkMineClient.onState(message.enabled(), message.cubeSize());
+	}
+
+	static void onDialState(final BulkMinePayloads.DialState message) {
+		BulkMineClient.onDialState(message);
 	}
 }

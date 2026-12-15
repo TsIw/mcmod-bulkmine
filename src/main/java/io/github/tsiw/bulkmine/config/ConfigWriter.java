@@ -153,7 +153,16 @@ public final class ConfigWriter {
   // ============================================================
   "client": {
     // TOP_LEFT / TOP_RIGHT / BOTTOM_LEFT / BOTTOM_RIGHT
-    "hudCorner": "${hudCorner}"
+    "hudCorner": "${hudCorner}",
+
+    // false hides the status line. The message after pressing V stays.
+    // In game: hold V for the dial, then "Status line".
+    "hudVisible": ${hudVisible},
+
+    // true: bulk breaking only while sneaking. Your own choice, so it
+    // applies on any server with this mod, whatever its sneaking rule.
+    // In game: hold V for the dial, then "Sneaking only".
+    "sneakOnly": ${sneakOnly}
   }
 }
 """;
@@ -190,6 +199,8 @@ public final class ConfigWriter {
 		values.put("customTree", renderTree(s.blocks.customTree, false, 6));
 		values.put("blacklist", renderIds(s.blocks.blacklist, 8));
 		values.put("hudCorner", config.client.hudCorner);
+		values.put("hudVisible", config.client.hudVisible);
+		values.put("sneakOnly", config.client.sneakOnly);
 		return fill(TEMPLATE, values);
 	}
 

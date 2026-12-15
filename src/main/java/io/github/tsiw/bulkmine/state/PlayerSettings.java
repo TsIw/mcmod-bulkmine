@@ -16,7 +16,9 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -260,6 +262,29 @@ public final class PlayerSettings {
 	public static synchronized void setTreeOtherLeaves(final ServerPlayer player, final boolean other) {
 		entry(player).treeOtherLeaves = other;
 		save();
+	}
+
+	/**
+	 * Players whose own client asked for bulk breaking only while they sneak.
+	 * A client setting, so it is not saved here: each client says it again
+	 * as it joins, and it is forgotten as the player leaves.
+	 */
+	private static final Set<UUID> SNEAK_ONLY = ConcurrentHashMap.newKeySet();
+
+	public static boolean sneakOnly(final ServerPlayer player) {
+		return SNEAK_ONLY.contains(player.getUUID());
+	}
+
+	public static void setSneakOnly(final ServerPlayer player, final boolean only) {
+		if (only) {
+			SNEAK_ONLY.add(player.getUUID());
+		} else {
+			SNEAK_ONLY.remove(player.getUUID());
+		}
+	}
+
+	public static void forget(final ServerPlayer player) {
+		SNEAK_ONLY.remove(player.getUUID());
 	}
 
 	/** Pushes the authoritative values to the client's HUD. */

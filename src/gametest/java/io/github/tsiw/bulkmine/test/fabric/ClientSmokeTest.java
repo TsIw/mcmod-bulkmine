@@ -79,6 +79,8 @@ public class ClientSmokeTest implements FabricClientGameTest {
 			context.waitFor(BulkMineHud::guiHidden, 100);
 			context.getInput().pressKey(InputConstants.KEY_F1);
 			context.waitFor(minecraft -> !BulkMineHud.guiHidden(minecraft), 100);
+
+			DialCheck.run(context, world.getServer());
 		}
 	}
 

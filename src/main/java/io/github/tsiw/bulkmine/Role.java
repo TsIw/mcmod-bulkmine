@@ -26,6 +26,25 @@ public enum Role {
 		return name().toLowerCase(Locale.ROOT);
 	}
 
+	/** One bit per role, by declaration order, for sending a set over the wire. */
+	public static int mask(final Set<Role> roles) {
+		int mask = 0;
+		for (Role role : roles) {
+			mask |= 1 << role.ordinal();
+		}
+		return mask;
+	}
+
+	public static Set<Role> fromMask(final int mask) {
+		EnumSet<Role> roles = EnumSet.noneOf(Role.class);
+		for (Role role : values()) {
+			if ((mask & (1 << role.ordinal())) != 0) {
+				roles.add(role);
+			}
+		}
+		return roles;
+	}
+
 	/** Null rather than an exception -- callers turn this into a user-facing message. */
 	public static Role byName(String name) {
 		for (Role role : values()) {

@@ -2,7 +2,9 @@ package io.github.tsiw.bulkmine;
 
 import io.github.tsiw.bulkmine.command.BulkMineCommand;
 import io.github.tsiw.bulkmine.config.ConfigManager;
+import io.github.tsiw.bulkmine.dial.DialRequests;
 import io.github.tsiw.bulkmine.mining.BreakHandler;
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.registry.ToolRegistry;
 import io.github.tsiw.bulkmine.state.PlayerSettings;
@@ -62,10 +64,15 @@ public final class BulkMine {
 
 	public static void onPlayerLeave(final ServerPlayer player) {
 		BreakHandler.forget(player);
+		PlayerSettings.forget(player);
 	}
 
 	public static void onToggleRequest(final ServerPlayer player) {
 		PlayerSettings.cycle(player);
+	}
+
+	public static void onDialRequest(final ServerPlayer player, final BulkMinePayloads.DialRequest request) {
+		DialRequests.handle(player, request);
 	}
 
 	public static void registerCommands(

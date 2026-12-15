@@ -65,4 +65,20 @@ final class NeoForgePlatform implements Platform {
 		//?} else
 		/*PacketDistributor.PLAYER.with(player).send(new BulkMinePayloads.State(enabled, cubeSize));*/
 	}
+
+	@Override
+	public boolean canSendDial(final ServerPlayer player) {
+		//? if >=1.20.5 {
+		return player.connection.hasChannel(BulkMinePayloads.DialState.TYPE);
+		//?} else
+		/*return player.connection.isConnected(BulkMinePayloads.DIAL_STATE_ID);*/
+	}
+
+	@Override
+	public void sendDial(final ServerPlayer player, final BulkMinePayloads.DialState state) {
+		//? if >=1.20.5 {
+		PacketDistributor.sendToPlayer(player, state);
+		//?} else
+		/*PacketDistributor.PLAYER.with(player).send(state);*/
+	}
 }

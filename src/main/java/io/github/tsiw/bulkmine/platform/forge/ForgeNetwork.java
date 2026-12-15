@@ -48,6 +48,30 @@ final class ForgeNetwork {
 			.decoder(BulkMinePayloads.State::read)
 			.consumerMainThread((message, context) -> ForgeClient.onState(message))
 			.add();
+
+	/**
+	 * The dial on a channel of its own, so a server that has the mod but not
+	 * yet the dial is told apart: its toggle channel is there, this one not.
+	 */
+	private static final SimpleChannel DIAL = ChannelBuilder.named(BulkMine.id("dial"))
+			.networkProtocolVersion(1)
+			.optional()
+			.simpleChannel()
+			.messageBuilder(BulkMinePayloads.DialRequest.class, NetworkDirection.PLAY_TO_SERVER)
+			.encoder(BulkMinePayloads.DialRequest::write)
+			.decoder(BulkMinePayloads.DialRequest::read)
+			.consumerMainThread((message, context) -> {
+				ServerPlayer player = context.getSender();
+				if (player != null) {
+					BulkMine.onDialRequest(player, message);
+				}
+			})
+			.add()
+			.messageBuilder(BulkMinePayloads.DialState.class, NetworkDirection.PLAY_TO_CLIENT)
+			.encoder(BulkMinePayloads.DialState::write)
+			.decoder(BulkMinePayloads.DialState::read)
+			.consumerMainThread((message, context) -> ForgeClient.onDialState(message))
+			.add();
 	//?} else {
 	/*private static final String PROTOCOL = "1";
 	// Accepting "absent" on both sides is what makes the channel optional.
@@ -76,6 +100,32 @@ final class ForgeNetwork {
 					context.get().setPacketHandled(true);
 				}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 	}
+
+	private static final SimpleChannel DIAL = NetworkRegistry.newSimpleChannel(BulkMine.id("dial"), () -> PROTOCOL,
+			version -> PROTOCOL.equals(version) || NetworkRegistry.ABSENT.version().equals(version)
+					|| NetworkRegistry.ACCEPTVANILLA.equals(version),
+			version -> PROTOCOL.equals(version) || NetworkRegistry.ABSENT.version().equals(version)
+					|| NetworkRegistry.ACCEPTVANILLA.equals(version));
+
+	static {
+		DIAL.registerMessage(0, BulkMinePayloads.DialRequest.class,
+				BulkMinePayloads.DialRequest::write, BulkMinePayloads.DialRequest::read,
+				(message, context) -> {
+					context.get().enqueueWork(() -> {
+						ServerPlayer player = context.get().getSender();
+						if (player != null) {
+							BulkMine.onDialRequest(player, message);
+						}
+					});
+					context.get().setPacketHandled(true);
+				}, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+		DIAL.registerMessage(1, BulkMinePayloads.DialState.class,
+				BulkMinePayloads.DialState::write, BulkMinePayloads.DialState::read,
+				(message, context) -> {
+					context.get().enqueueWork(() -> ForgeClient.onDialState(message));
+					context.get().setPacketHandled(true);
+				}, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+	}
 	*///?}
 
 	/** Forces the channel above to exist; it registers as the class loads. */
@@ -92,6 +142,30 @@ final class ForgeNetwork {
 		}
 		*///?}
 		return CHANNEL.isRemotePresent(connection);
+	}
+
+	/** Whether the other end has the dial's channel. */
+	static boolean isDialPresent(final Connection connection) {
+		//? if <1.20.2 {
+		/*if (connection.channel() == null) {
+			return false;
+		}
+		*///?}
+		return DIAL.isRemotePresent(connection);
+	}
+
+	static void sendDialToServer(final BulkMinePayloads.DialRequest message) {
+		//? if >=1.20.2 {
+		DIAL.send(message, PacketDistributor.SERVER.noArg());
+		//?} else
+		/*DIAL.sendToServer(message);*/
+	}
+
+	static void sendDialToPlayer(final ServerPlayer player, final BulkMinePayloads.DialState message) {
+		//? if >=1.20.2 {
+		DIAL.send(message, PacketDistributor.PLAYER.with(player));
+		//?} else
+		/*DIAL.send(PacketDistributor.PLAYER.with(() -> player), message);*/
 	}
 
 	static void sendToServer(final BulkMinePayloads.ToggleRequest message) {

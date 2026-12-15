@@ -65,7 +65,10 @@ public final class BreakHandler {
 		if (!config.enabled || !PlayerSettings.isEnabled(serverPlayer)) {
 			return;
 		}
-		if (!config.allowWhileSneaking && serverPlayer.isShiftKeyDown()) {
+		// A player who asked for sneaking only gets exactly that, whatever the
+		// server's own sneaking rule: they chose to hold the key for it.
+		boolean sneaking = serverPlayer.isShiftKeyDown();
+		if (PlayerSettings.sneakOnly(serverPlayer) ? !sneaking : !config.allowWhileSneaking && sneaking) {
 			return;
 		}
 

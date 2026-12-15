@@ -107,7 +107,7 @@ public final class BulkMineHud {
 		boolean debugScreen = minecraft.getDebugOverlay().showDebugScreen();
 		//?} else
 		/*boolean debugScreen = minecraft.options.renderDebug;*/
-		if (guiHidden(minecraft) || debugScreen) {
+		if (guiHidden(minecraft) || debugScreen || !ConfigManager.get().client.hudVisible) {
 			return;
 		}
 

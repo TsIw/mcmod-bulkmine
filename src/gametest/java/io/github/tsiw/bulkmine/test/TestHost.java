@@ -25,7 +25,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 *///?}
 public class TestHost {
 	static final List<Class<?>> TESTS = List.of(
-			BulkMineGameTests.class, TreeGameTests.class, ToolRoleGameTests.class, TreeSurvey.class);
+			BulkMineGameTests.class, TreeGameTests.class, ToolRoleGameTests.class, DialGameTests.class,
+			TreeSurvey.class);
 
 	/** The tree survey replaces the tests when it is asked for. */
 	static final boolean SURVEY = Boolean.getBoolean("bulkmine.survey");

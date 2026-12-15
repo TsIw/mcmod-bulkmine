@@ -62,6 +62,10 @@ public final class BulkMineConfig {
 
 	public static final class Client {
 		public String hudCorner = "BOTTOM_RIGHT";
+		/** Whether the status line is drawn at all. The action bar messages stay either way. */
+		public boolean hudVisible = true;
+		/** Bulk break only while sneaking. Told to the server as the player joins. */
+		public boolean sneakOnly = false;
 	}
 
 	public static final class ToolEntry {

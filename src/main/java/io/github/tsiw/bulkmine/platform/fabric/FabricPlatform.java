@@ -62,4 +62,23 @@ final class FabricPlatform implements Platform {
 		ServerPlayNetworking.send(player, BulkMinePayloads.STATE_ID, buffer);
 		*///?}
 	}
+
+	@Override
+	public boolean canSendDial(final ServerPlayer player) {
+		//? if >=1.20.5 {
+		return ServerPlayNetworking.canSend(player, BulkMinePayloads.DialState.TYPE);
+		//?} else
+		/*return ServerPlayNetworking.canSend(player, BulkMinePayloads.DIAL_STATE_ID);*/
+	}
+
+	@Override
+	public void sendDial(final ServerPlayer player, final BulkMinePayloads.DialState state) {
+		//? if >=1.20.5 {
+		ServerPlayNetworking.send(player, state);
+		//?} else {
+		/*net.minecraft.network.FriendlyByteBuf buffer = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+		state.write(buffer);
+		ServerPlayNetworking.send(player, BulkMinePayloads.DIAL_STATE_ID, buffer);
+		*///?}
+	}
 }

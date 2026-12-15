@@ -61,6 +61,27 @@ public class NeoForgeClientEntrypoint {
 				*///?} else
 				/*PacketDistributor.SERVER.noArg().send(new BulkMinePayloads.ToggleRequest());*/
 			}
+
+			@Override
+			public boolean canSendDial() {
+				//? if >=1.20.5 {
+				return Minecraft.getInstance().getConnection() != null
+						&& Minecraft.getInstance().getConnection().hasChannel(BulkMinePayloads.DialRequest.TYPE);
+				//?} else {
+				/*return Minecraft.getInstance().getConnection() != null
+						&& Minecraft.getInstance().getConnection().isConnected(BulkMinePayloads.DIAL_REQUEST_ID);
+				*///?}
+			}
+
+			@Override
+			public void sendDial(final BulkMinePayloads.DialRequest request) {
+				//? if >=1.21.7 {
+				ClientPacketDistributor.sendToServer(request);
+				//?} else if >=1.20.5 {
+				/*PacketDistributor.sendToServer(request);
+				*///?} else
+				/*PacketDistributor.SERVER.noArg().send(request);*/
+			}
 		});
 
 		modBus.addListener((RegisterKeyMappingsEvent event) -> {
@@ -90,5 +111,9 @@ public class NeoForgeClientEntrypoint {
 	/** Runs on the client's main thread: NeoForge hands packets over there. */
 	static void onState(final BulkMinePayloads.State payload) {
 		BulkMineClient.onState(payload.enabled(), payload.cubeSize());
+	}
+
+	static void onDialState(final BulkMinePayloads.DialState payload) {
+		BulkMineClient.onDialState(payload);
 	}
 }

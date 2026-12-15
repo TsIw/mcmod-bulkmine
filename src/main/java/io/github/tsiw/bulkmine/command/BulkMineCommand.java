@@ -158,7 +158,7 @@ public final class BulkMineCommand {
 	 * Single players are their own operator, so gating on a permission level
 	 * would lock these commands away in any world without cheats enabled.
 	 */
-	private static boolean canManage(final CommandSourceStack source) {
+	public static boolean canManage(final CommandSourceStack source) {
 		MinecraftServer server = source.getServer();
 		if (server != null && server.isSingleplayer()) {
 			return true;
@@ -445,6 +445,39 @@ public final class BulkMineCommand {
 		context.getSource().sendSuccess(
 				() -> Component.translatable("bulkmine.command.block.added", id, described), true);
 		return 1;
+	}
+
+	/**
+	 * What the dial does with a block: lists it for exactly these tools, and
+	 * for none of the others. With no tools at all it is taken off every
+	 * list, and blacklisted if a tree would still lend it its own tools --
+	 * after which nothing bulk breaks it, which is what an empty choice
+	 * means. A tree's membership is never touched.
+	 *
+	 * @return whether the block ended up blacklisted
+	 */
+	public static boolean setBlockTools(final Block block, final Set<Role> roles) {
+		String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+		BulkMineConfig.Blocks blocks = ConfigManager.get().server.blocks;
+		blocks.blacklist.remove(id);
+		for (Role role : Role.values()) {
+			List<String> list = blocks.listFor(role);
+			if (roles.contains(role)) {
+				if (!list.contains(id)) {
+					list.add(id);
+				}
+			} else {
+				list.remove(id);
+			}
+		}
+		persist();
+
+		if (roles.isEmpty() && !BlockWhitelist.rolesFor(block.defaultBlockState()).isEmpty()) {
+			blocks.blacklist.add(id);
+			persist();
+			return true;
+		}
+		return false;
 	}
 
 	private static int removeBlock(final CommandContext<CommandSourceStack> context, final Block block) {

@@ -57,4 +57,17 @@ final class ForgePlatform implements Platform {
 	public void sendState(final ServerPlayer player, final boolean enabled, final int cubeSize) {
 		ForgeNetwork.sendToPlayer(player, new BulkMinePayloads.State(enabled, cubeSize));
 	}
+
+	@Override
+	public boolean canSendDial(final ServerPlayer player) {
+		//? if >=1.20.2 {
+		return ForgeNetwork.isDialPresent(player.connection.getConnection());
+		//?} else
+		/*return ForgeNetwork.isDialPresent(player.connection.connection);*/
+	}
+
+	@Override
+	public void sendDial(final ServerPlayer player, final BulkMinePayloads.DialState state) {
+		ForgeNetwork.sendDialToPlayer(player, state);
+	}
 }

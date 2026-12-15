@@ -68,7 +68,15 @@ public class NeoForgeEntrypoint {
 							}
 						})
 				.playToClient(BulkMinePayloads.State.TYPE, BulkMinePayloads.State.CODEC,
-						(payload, context) -> NeoForgeClientEntrypoint.onState(payload));
+						(payload, context) -> NeoForgeClientEntrypoint.onState(payload))
+				.playToServer(BulkMinePayloads.DialRequest.TYPE, BulkMinePayloads.DialRequest.CODEC,
+						(payload, context) -> {
+							if (context.player() instanceof ServerPlayer player) {
+								BulkMine.onDialRequest(player, payload);
+							}
+						})
+				.playToClient(BulkMinePayloads.DialState.TYPE, BulkMinePayloads.DialState.CODEC,
+						(payload, context) -> NeoForgeClientEntrypoint.onDialState(payload));
 	}
 	//?} else {
 	/*private static void registerPayloads(final RegisterPayloadHandlerEvent event) {
@@ -81,7 +89,15 @@ public class NeoForgeEntrypoint {
 							}
 						})))
 				.play(BulkMinePayloads.STATE_ID, BulkMinePayloads.State::read, handlers -> handlers
-						.client((payload, context) -> context.workHandler().execute(() -> NeoForgeClientEntrypoint.onState(payload))));
+						.client((payload, context) -> context.workHandler().execute(() -> NeoForgeClientEntrypoint.onState(payload))))
+				.play(BulkMinePayloads.DIAL_REQUEST_ID, BulkMinePayloads.DialRequest::read, handlers -> handlers
+						.server((payload, context) -> context.workHandler().execute(() -> {
+							if (context.player().orElse(null) instanceof ServerPlayer player) {
+								BulkMine.onDialRequest(player, payload);
+							}
+						})))
+				.play(BulkMinePayloads.DIAL_STATE_ID, BulkMinePayloads.DialState::read, handlers -> handlers
+						.client((payload, context) -> context.workHandler().execute(() -> NeoForgeClientEntrypoint.onDialState(payload))));
 	}
 	*///?}
 }

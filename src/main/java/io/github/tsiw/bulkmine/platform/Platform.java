@@ -1,5 +1,6 @@
 package io.github.tsiw.bulkmine.platform;
 
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import java.nio.file.Path;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +32,12 @@ public interface Platform {
 
 	/** Tells the client the toggle state its HUD shows. */
 	void sendState(ServerPlayer player, boolean enabled, int cubeSize);
+
+	/** Whether this player's client has the dial, and so can be told where things stand. */
+	boolean canSendDial(ServerPlayer player);
+
+	/** Answers a dial request. */
+	void sendDial(ServerPlayer player, BulkMinePayloads.DialState state);
 
 	static Platform get() {
 		return Holder.platform;

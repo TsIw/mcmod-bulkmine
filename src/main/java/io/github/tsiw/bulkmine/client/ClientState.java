@@ -1,5 +1,6 @@
 package io.github.tsiw.bulkmine.client;
 
+import io.github.tsiw.bulkmine.net.BulkMinePayloads;
 import io.github.tsiw.bulkmine.platform.ClientPlatform;
 import net.minecraft.client.Minecraft;
 
@@ -31,6 +32,23 @@ public final class ClientState {
 	public static void reset() {
 		enabled = false;
 		cubeSize = 3;
+		dial = null;
+	}
+
+	/** What the server last said for the dial; null until it has said anything. */
+	private static volatile BulkMinePayloads.DialState dial;
+
+	public static BulkMinePayloads.DialState dial() {
+		return dial;
+	}
+
+	public static void setDial(final BulkMinePayloads.DialState state) {
+		dial = state;
+	}
+
+	/** Whether the server has the dial; an older BulkMine there leaves V a plain toggle. */
+	public static boolean dialSupported() {
+		return Minecraft.getInstance().getConnection() != null && ClientPlatform.get().canSendDial();
 	}
 
 	/**
