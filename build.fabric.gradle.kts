@@ -48,6 +48,7 @@ val gametest: SourceSet = sourceSets.create("gametest") {
 		// driven by ClientDriver instead (see the clientGametest run).
 		if (!clientTestApi) {
 			exclude("**/test/fabric/ClientSmokeTest.java")
+			exclude("**/test/fabric/DialCheck.java")
 		}
 	}
 }

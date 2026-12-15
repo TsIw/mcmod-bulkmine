@@ -1,6 +1,10 @@
-- New per-player setting `cubeSameBlock`: the cube digs only blocks like the one you hit (`/bulkmine config cubeSameBlock on`). Off by default.
-- New per-player setting `treeOtherLeaves`: felling and leaf clearing also take the touching leaves of other trees (`/bulkmine config treeOtherLeaves on`). Off by default.
-- Minecraft versions that run the same code now share one file, named after the range it covers (e.g. `fabric-1.21.6-1.21.8`).
-- プレイヤーごとの設定 `cubeSameBlock` を追加しました。立方範囲で、叩いたブロックと同じブロックだけを掘ります（`/bulkmine config cubeSameBlock on`）。既定はOFFです。
-- プレイヤーごとの設定 `treeOtherLeaves` を追加しました。伐採と葉の一括刈りで、接している別の木の葉も刈ります（`/bulkmine config treeOtherLeaves on`）。既定はOFFです。
-- 同じコードで動く Minecraft のバージョンは1つのファイルにまとめ、対応範囲をファイル名に入れました（例：`fabric-1.21.6-1.21.8`）。
+- New settings dial: hold `V` to open it, point at a setting and let go to apply. Size, dig below, same kind only, sneaking only, status line, and add block. A tap of `V` still cycles the size, now as the key is let go.
+- Add block (operators): sets which tools bulk break the block in your hand, from the game's own choice of tools or picked from a list. Untick them all to take it off.
+- Every tool now has its own block list: pickaxe, shovel, axe, hoe and shears. Hoes dig moss and sculk; any tool can be listed on any block, and a tool listed on a log fells the tree.
+- New blocks by default: raw iron and copper blocks, coral blocks, glowstone, every colour of terracotta, pale moss, and farmland (shovel).
+- `/bulkmine block add` takes tool names as kinds and replaces the block's tools; `axe` now means the axe's list, not a custom log (use `log`). Kinds and roles can be separated by `|`, `,` or spaces.
+- 設定ダイヤルを追加しました。`V` を長押しで開き、項目を指して離すと決定です。サイズ、下掘り、同種のみ、スニーク時のみ、画面表示、ブロック追加。短押しは従来どおりサイズの切り替えです（キーを離した時点で切り替わります）。
+- ブロック追加（管理者）：手に持ったブロックを、どのツールで一括破壊するか登録します。ゲーム上の適正ツールで登録するか、一覧から選べます。全て外すと登録解除です。
+- ツルハシ・シャベル・斧・クワ・ハサミのツールごとに対象ブロックの一覧を持つようにしました。クワで苔やスカルクを掘れます。どのツールでもどのブロックにも登録でき、原木に登録したツールでは伐採します。
+- 既定の対象に、鉄・銅の原石ブロック、サンゴブロック、グロウストーン、全色のテラコッタ、ウロコケブロック、耕地（シャベル）を加えました。
+- `/bulkmine block add` の種類にツール名を指定すると、そのブロックのツールを置き換えます。`axe` は斧の一覧の意味になりました（追加した木の原木は `log`）。種類やロールは `|`・`,`・空白で区切れます。
