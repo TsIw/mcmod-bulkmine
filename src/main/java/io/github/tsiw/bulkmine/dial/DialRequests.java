@@ -7,10 +7,7 @@ import io.github.tsiw.bulkmine.net.BulkMinePayloads.DialState;
 import io.github.tsiw.bulkmine.platform.Platform;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.state.PlayerSettings;
-import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -56,19 +53,10 @@ public final class DialRequests {
 		if (block == null) {
 			return;
 		}
-		String id = request.block();
-		if (!canManage(player)) {
-			player.sendSystemMessage(Component.translatable("bulkmine.dial.block.no_permission"));
-			return;
-		}
-
-		Set<Role> roles = Role.fromMask(request.value());
-		boolean denied = BulkMineCommand.setBlockTools(block, roles);
-		if (roles.isEmpty()) {
-			player.sendSystemMessage(Component.translatable(
-					denied ? "bulkmine.dial.block.denied" : "bulkmine.dial.block.removed", id));
-		} else {
-			player.sendSystemMessage(Component.translatable("bulkmine.dial.block.set", id, toolNames(roles)));
+		// The dial greys this out for anyone else; a request anyway is ignored.
+		// No message either way: the dial's reply shows what changed.
+		if (canManage(player)) {
+			BulkMineCommand.setBlockTools(block, Role.fromMask(request.value()));
 		}
 	}
 
@@ -125,22 +113,5 @@ public final class DialRequests {
 			return null;
 		}
 		return block;
-	}
-
-	/** "Pickaxe, Shovel", translated on the player's side. */
-	public static Component toolNames(final Set<Role> roles) {
-		MutableComponent names = Component.empty();
-		boolean first = true;
-		for (Role role : TOOL_ORDER) {
-			if (!roles.contains(role)) {
-				continue;
-			}
-			if (!first) {
-				names.append(Component.translatable("bulkmine.dial.block.separator"));
-			}
-			names.append(Component.translatable("bulkmine.tool." + role.serialized()));
-			first = false;
-		}
-		return names;
 	}
 }

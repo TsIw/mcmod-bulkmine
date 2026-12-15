@@ -77,9 +77,6 @@ public final class ConfigWriter {
     // Spawn every drop at the block you broke instead of where each block was.
     "aggregateDrops": ${aggregateDrops},
 
-    // Keep working while the player is sneaking.
-    "allowWhileSneaking": ${allowWhileSneaking},
-
     // Skip blocks the held tool cannot get drops from, the way a stone
     // pickaxe gets nothing from diamond ore. The block under the cursor is
     // still broken by the game itself; only the sweep stops.
@@ -159,8 +156,8 @@ public final class ConfigWriter {
     // In game: hold V for the dial, then "Status line".
     "hudVisible": ${hudVisible},
 
-    // true: bulk breaking only while sneaking. Your own choice, so it
-    // applies on any server with this mod, whatever its sneaking rule.
+    // true: bulk breaking only while sneaking. false: sneaking makes no
+    // difference. Your own choice, on any server with this mod.
     // In game: hold V for the dial, then "Sneaking only".
     "sneakOnly": ${sneakOnly}
   }
@@ -185,7 +182,6 @@ public final class ConfigWriter {
 		values.put("maxRoots", s.maxRoots);
 		values.put("treeRadius", s.treeRadius);
 		values.put("aggregateDrops", s.aggregateDrops);
-		values.put("allowWhileSneaking", s.allowWhileSneaking);
 		values.put("requireCorrectTool", s.requireCorrectTool);
 		values.put("durabilityChance", s.durabilityChance);
 		values.put("durabilityWarningSound", quote(s.durabilityWarningSound));

@@ -17,9 +17,20 @@ public final class BulkMineClient {
 	private BulkMineClient() {
 	}
 
+	/** Set when the size was changed from the dial, which shows it already. */
+	private static boolean quietState;
+
+	static void quietNextState() {
+		quietState = true;
+	}
+
 	/** The server told us the state. */
 	public static void onState(final boolean enabled, final int cubeSize) {
 		ClientState.set(enabled, cubeSize);
+		if (quietState) {
+			quietState = false;
+			return;
+		}
 
 		// The permanent HUD line answers "what is it doing right now"; this
 		// answers "did my keypress land", which is a different question.
@@ -38,6 +49,7 @@ public final class BulkMineClient {
 
 	public static void onDisconnect() {
 		ClientState.reset();
+		quietState = false;
 		pressedAt = -1;
 		toldSneakOnly = false;
 	}
@@ -121,16 +133,4 @@ public final class BulkMineClient {
 		/*minecraft.setScreen(screen);*/
 	}
 
-	/** Says on the action bar what a dial choice did, in the toggle's colours. */
-	static void announce(final Component message, final boolean on) {
-		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player == null) {
-			return;
-		}
-		Component coloured = message.copy().withStyle(style -> style.withColor(on ? Colours.ON : Colours.OFF));
-		//? if >=26.1 {
-		minecraft.player.sendOverlayMessage(coloured);
-		//?} else
-		/*minecraft.player.displayClientMessage(coloured, true);*/
-	}
 }

@@ -192,7 +192,7 @@ public class ToolRoleGameTests {
 		helper.assertTrue(!blocks.pickaxe.contains("minecraft:oak_log") && !blocks.axe.contains("minecraft:oak_log"),
 				"remove left the log's tools behind");
 
-		BulkMineGameTests.resetConfig();
+		BulkMineGameTests.restoreConfigFile();
 		helper.succeed();
 	}
 

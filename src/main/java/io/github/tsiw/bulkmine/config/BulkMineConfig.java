@@ -49,7 +49,6 @@ public final class BulkMineConfig {
 		/** Horizontal only: height is already bounded by maxLogs. */
 		public int treeRadius = 16;
 		public boolean aggregateDrops = true;
-		public boolean allowWhileSneaking = true;
 		/** Skip blocks the held tool is too weak to get drops from. */
 		public boolean requireCorrectTool = true;
 		/** Percent chance that one bulk-broken block costs the tool durability. */

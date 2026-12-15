@@ -987,6 +987,16 @@ public class BulkMineGameTests {
 		return ConfigManager.get().server;
 	}
 
+	/**
+	 * For tests that went through a command or the dial, which save the
+	 * config: puts the defaults back on disk too, so the next run of the game
+	 * from the same folder does not start with what the test left there.
+	 */
+	static void restoreConfigFile() {
+		resetConfig();
+		ConfigManager.save();
+	}
+
 	static void resetConfig() {
 		// Replaces the live config without touching the file on disk.
 		ConfigManager.replace(new BulkMineConfig());

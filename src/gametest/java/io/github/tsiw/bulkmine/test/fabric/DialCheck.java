@@ -60,7 +60,6 @@ final class DialCheck {
 				+ "," + minecraft.mouseHandler.ypos() + " window " + minecraft.getWindow().getScreenWidth() + "x"
 				+ minecraft.getWindow().getScreenHeight() + " gui " + minecraft.getWindow().getGuiScaledWidth() + "x"
 				+ minecraft.getWindow().getGuiScaledHeight() + " screen " + BulkMineClient.currentScreen(minecraft)));
-		context.takeScreenshot("bulkmine-dial");
 		context.getInput().releaseKey(InputConstants.KEY_V);
 		context.waitFor(minecraft -> BulkMineClient.currentScreen(minecraft) == null, 100);
 		context.waitTicks(10);
@@ -87,7 +86,8 @@ final class DialCheck {
 		context.waitTicks(3);
 		clickTool(context, 1);
 		context.waitTicks(5);
-		context.takeScreenshot("bulkmine-dial-add");
+		clearToasts(context);
+		context.takeScreenshot("bulkmine-dial-add-menu");
 		context.getInput().releaseKey(InputConstants.KEY_V);
 		context.waitFor(minecraft -> {
 			BulkMineConfig.Blocks blocks = ConfigManager.get().server.blocks;
@@ -100,17 +100,87 @@ final class DialCheck {
 		context.waitFor(minecraft -> ClientState.dial() != null && ClientState.dial().effective()
 				== Role.mask(EnumSet.of(Role.AXE, Role.SHOVEL)), 100);
 		context.waitTicks(3);
-		context.takeScreenshot("bulkmine-dial-listed");
+		clearToasts(context);
+		context.takeScreenshot("bulkmine-dial-add-listed");
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(minecraft -> BulkMineClient.currentScreen(minecraft) == null, 100);
 		context.getInput().releaseKey(InputConstants.KEY_V);
 
+		pictures(context, server);
+
+		// The client half first: the server's save below writes it to the file too.
+		context.runOnClient(minecraft -> {
+			ConfigManager.get().client.sneakOnly = false;
+			ConfigManager.get().client.hudVisible = true;
+			ConfigManager.save();
+		});
 		server.runOnServer(s -> {
 			BulkMineCommand.setBlockTools(Blocks.OAK_PLANKS, EnumSet.noneOf(Role.class));
 			PlayerSettings.setCubeBelow(player(s), false);
 			PlayerSettings.setTreeBelow(player(s), false);
+			PlayerSettings.setCubeSameBlock(player(s), false);
+			PlayerSettings.setTreeOtherLeaves(player(s), false);
+			PlayerSettings.setEnabled(player(s), false);
 		});
 		language(context, "en_us");
+	}
+
+	/** Everything on, then everything off, each with nothing pointed at and with an item pointed at. */
+	private static void pictures(final ClientGameTestContext context, final TestServerContext server) {
+		// Listed for the pickaxe, as by default, whatever an earlier run left.
+		server.runOnServer(s -> BulkMineCommand.setBlockTools(Blocks.STONE, EnumSet.of(Role.PICKAXE)));
+		for (boolean on : new boolean[] {true, false}) {
+			server.runOnServer(s -> {
+				ServerPlayer player = player(s);
+				PlayerSettings.setEnabled(player, on);
+				PlayerSettings.setCubeSize(player, 3);
+				PlayerSettings.setCubeBelow(player, on);
+				PlayerSettings.setTreeBelow(player, on);
+				PlayerSettings.setCubeSameBlock(player, on);
+				PlayerSettings.setTreeOtherLeaves(player, false);
+				// Stone is listed for the pickaxe; an empty hand has nothing to add.
+				player.setItemSlot(EquipmentSlot.MAINHAND, on ? new ItemStack(Items.STONE) : ItemStack.EMPTY);
+			});
+			context.runOnClient(minecraft -> {
+				ConfigManager.get().client.sneakOnly = on;
+				ConfigManager.get().client.hudVisible = on;
+			});
+			context.waitFor(minecraft -> ClientState.isEnabled() == on, 100);
+			// Until the action bar message and the held item's name fade out.
+			context.waitTicks(80);
+
+			String name = on ? "bulkmine-dial-all-on" : "bulkmine-dial-all-off";
+			openDial(context);
+			context.waitTicks(10);
+			centre(context);
+			context.waitTicks(5);
+			check(focused(context) == -1, "the centre focused an item");
+			clearToasts(context);
+			context.takeScreenshot(name + "-no-focus");
+
+			point(context, DialScreen.Item.SAME_KIND);
+			context.waitTicks(5);
+			check(focused(context) == DialScreen.Item.SAME_KIND.ordinal(), "pointing did not focus same kind only");
+			context.takeScreenshot(name + "-focus");
+
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitFor(minecraft -> BulkMineClient.currentScreen(minecraft) == null, 100);
+			context.getInput().releaseKey(InputConstants.KEY_V);
+			context.waitTicks(5);
+		}
+	}
+
+	private static void centre(final ClientGameTestContext context) {
+		double[] at = context.computeOnClient(minecraft -> new double[] {
+			minecraft.getWindow().getScreenWidth() / 2.0, minecraft.getWindow().getScreenHeight() / 2.0});
+		context.getInput().setCursorPos(at[0], at[1]);
+	}
+
+	private static void clearToasts(final ClientGameTestContext context) {
+		//? if >=26.2 {
+		context.runOnClient(minecraft -> minecraft.gui.toastManager().clear());
+		//?} else
+		/*context.runOnClient(minecraft -> minecraft.getToastManager().clear());*/
 	}
 
 	private static void language(final ClientGameTestContext context, final String code) {

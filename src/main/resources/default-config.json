@@ -49,9 +49,6 @@
     // Spawn every drop at the block you broke instead of where each block was.
     "aggregateDrops": true,
 
-    // Keep working while the player is sneaking.
-    "allowWhileSneaking": true,
-
     // Skip blocks the held tool cannot get drops from, the way a stone
     // pickaxe gets nothing from diamond ore. The block under the cursor is
     // still broken by the game itself; only the sweep stops.
@@ -250,8 +247,8 @@
     // In game: hold V for the dial, then "Status line".
     "hudVisible": true,
 
-    // true: bulk breaking only while sneaking. Your own choice, so it
-    // applies on any server with this mod, whatever its sneaking rule.
+    // true: bulk breaking only while sneaking. false: sneaking makes no
+    // difference. Your own choice, on any server with this mod.
     // In game: hold V for the dial, then "Sneaking only".
     "sneakOnly": false
   }

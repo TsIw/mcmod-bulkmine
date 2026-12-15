@@ -4,7 +4,7 @@
 
 A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 
-- **One key**: each tap of `V` cycles ON (3) → ON (5) → OFF. Hold `V` for a dial with every setting.
+- **Tap `V`** to cycle ON (3) → ON (5) → OFF. **Hold `V`** for a dial with every setting.
 - **Always know the state**: a readout in the corner always shows "Bulk ON:3" or "Bulk OFF", so you never keep digging with it on by mistake.
 - **Tools don't suddenly break**: while bulk mining, durability stops at 1 and you get a warning and a sound.
 - **Only what you meant**: blocks that would not drop anything (diamond ore with a stone pickaxe, for example) are left in place. Neighbouring trees of another kind and leaves you placed as decoration are never caught up.
@@ -12,18 +12,30 @@ A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 
 ---
 
-### ✨ Features
+### 🎛️ Settings dial
+
+Hold `V` and the dial opens. Point at a setting and let go of `V` to apply it. Right-click or Esc closes it with nothing changed.
+
+| Item | What it does |
+|---|---|
+| **Size** | OFF → 3 → 5, the same as a tap of `V` |
+| **Dig below** | Also takes the layers below the block you hit: the bottom of the cube, a tree's stump and roots |
+| **Same kind only** | The cube takes only blocks like the one you hit; felling takes only the tree's own leaves |
+| **Sneaking only** | Bulk breaks only while you sneak |
+| **Status line** | Shows or hides the readout in the corner |
+| **Add block** | Sets which tools bulk break the block in your hand (operators) |
+
+**Add block** works on the block in your hand. Let go over it and the block is set up for the tools the game counts as right for it. Click it instead and a list of five tools (pickaxe, shovel, axe, hoe, shears) opens beside the dial: tick the ones you want and let go of `V`. Untick them all to take the block off. Blocks from other mods are added the same way.
+
+While holding `V`, clicking an item keeps it chosen while you move the mouse.
+
+---
+
+### ✨ What it breaks
 
 #### ⛏️ Cube mining
 
-With a pickaxe, shovel or hoe (moss, sculk), mines a cube centred on the block you hit (3×3×2 by default), leaving out the layers below that block. Turn on `cubeBelow` to take the whole cube (3×3×3), or `cubeSameBlock` to take only blocks like the one you hit.
-
-#### 🎛️ Settings dial
-
-Hold `V` and a dial opens: point at a setting and let go of `V` to apply it. Right-click or Esc closes it with nothing changed.
-
-- Size, dig below, same kind only, sneaking only, status line, and add block.
-- **Add block** (operators): sets which tools bulk break the block in your hand. Just let go over it to use the tools the game counts as right for that block; click it to pick the tools yourself from a list. Untick them all to take the block off.
+Mines a cube centred on the block you hit (3×3×2 by default, leaving out the layers below that block). Stone, ores and the like with a pickaxe; dirt, sand and gravel with a shovel; moss and sculk with a hoe.
 
 #### 🪓 Tree felling
 
@@ -32,26 +44,20 @@ Hit a log with an axe to fell that tree's logs and leaves together.
 - Works on every vanilla tree, huge red and brown mushrooms, and crimson and warped huge fungi.
 - Trees are told apart by kind: cutting an oak leaves the birch next to it intact.
 - Giant spruce and giant jungle trees around 30 blocks tall come down from the base.
-- Nothing below the block you hit is cut. Turn on `treeBelow` to take the stump and roots too.
-- Only the tree's own leaves are cut. Turn on `treeOtherLeaves` to take the touching leaves of other trees too.
 
 #### 🍃 Leaf clearing
 
-Hit leaves with a hoe or shears to clear the connected leaves of the same tree. Nothing below the block you hit is cleared.
+Hit leaves with a hoe or shears to clear the connected leaves of the same tree.
 
 #### 🌿 Mangrove roots
 
 Hit a root with an axe: if it connects to the trunk, the whole tree comes down; otherwise just the roots are cleared.
 
-#### 🧩 Other mod support
-
-Tools and blocks from other mods can be added with a command.
-
 ---
 
 ### 📦 Installation
 
-- Available for **Fabric, NeoForge and Forge**, Minecraft 1.20 to 26.3. Pick the file for your loader and Minecraft version: each file works on the version, or the range of versions, in its name (for example `bulkmine-1.4.1+neoforge-1.21.5.jar`, or `bulkmine-1.4.1+fabric-1.21.6-1.21.8.jar` for 1.21.6 to 1.21.8).
+- Available for **Fabric, NeoForge and Forge**, Minecraft 1.20 to 26.3. Pick the file for your loader and Minecraft version: each file works on the version, or the range of versions, in its name (for example `bulkmine-1.5.0+neoforge-1.21.5.jar`, or `bulkmine-1.5.0+fabric-1.21.6-1.21.8.jar` for 1.21.6 to 1.21.8).
 - On Fabric, **Fabric API** is required too.
 - On NeoForge 1.20.1, use the Forge 1.20.1 file.
 - Not available: Forge 1.20.2–1.20.4, and NeoForge 1.20.2 / 1.20.3 / 1.20.5 (short-lived beta releases).
@@ -59,49 +65,13 @@ Tools and blocks from other mods can be added with a command.
 
 ---
 
-### ⚙️ Configuration
+### ⚙️ For fine-tuning
 
-`config/bulkmine.json` controls the size steps, durability cost, felling range, target blocks and more. Operators can add or remove tools and target blocks with `/bulkmine` commands.
+Everything above is done from the dial. For finer settings there are also a config file and commands.
 
----
-
-### 💬 Commands
-
-BulkMine's settings can be changed with commands.
-
-#### 👤 Everyone
-
-Works in single player even with cheats off.
-
-| Command | Description |
-|---|---|
-| `/bulkmine config` | Show your own settings and the server settings |
-| `/bulkmine config size <1-15>` | Change your cube size (odd numbers only) |
-| `/bulkmine config cubeBelow <on/off>` | Also dig the layers below the cursor (off by default) |
-| `/bulkmine config treeBelow <on/off>` | Also fell and clear below the block you hit (off by default) |
-| `/bulkmine config cubeSameBlock <on/off>` | Dig only blocks like the one you hit (off by default) |
-| `/bulkmine config treeOtherLeaves <on/off>` | Also cut other trees' leaves when felling and clearing (off by default) |
-
-#### 🛡️ Operators
-
-Always in single player; permission level 2 or higher on a server.
-
-| Command | Description |
-|---|---|
-| `/bulkmine tool add <item> <roles>` | Register a tool |
-| `/bulkmine tool remove <item> [roles]` | Unregister a tool |
-| `/bulkmine tool list` | List registered tools |
-| `/bulkmine block add <block> <kind>` | Add a target block |
-| `/bulkmine block remove <block>` | Remove a target block |
-| `/bulkmine block deny <block>` | Blacklist a block (never bulk-broken) |
-| `/bulkmine block allow <block>` | Take a block off the blacklist |
-| `/bulkmine block list` | Show target block counts and the blacklist |
-| `/bulkmine reload` | Reload the config file |
-
-- Write `hand` instead of `<item>` or `<block>` to use whatever you are holding. For a tool from another mod, the easiest way is to hold it and run `/bulkmine tool add hand all`.
-- Roles are `pickaxe` / `axe` / `shovel` / `hoe` / `shears` / `all`, and can be combined like `pickaxe|shovel`.
-- Block kinds are the tools that may bulk break it (`pickaxe` / `shovel` / `axe` / `hoe` / `shears`, combined the same way) and `log` / `leaves` (logs and leaves of trees you add). Listing a tool on a log lets that tool fell the tree.
-- Changes made by command are saved to the config file right away.
+- `config/bulkmine.json`: size steps, durability cost, felling range, the block lists, and more.
+- `/bulkmine config`: your own settings, including cube sizes other than 3 and 5 (`/bulkmine config size 7`).
+- `/bulkmine tool` / `/bulkmine block` (operators): register tools from other mods, edit the block lists, the blacklist. Write `hand` for what you are holding, e.g. `/bulkmine tool add hand all`.
 
 ---
 
@@ -109,7 +79,7 @@ Always in single player; permission level 2 or higher on a server.
 
 石や土をまとめて掘り、木を丸ごと伐採する一括破壊Modです。
 
-- **キーひとつで操作**：`V` キーを短く押すたびに ON(3) → ON(5) → OFF と切り替わります。長押しで全設定のダイヤルが開きます。
+- **`V` を短く押す**と ON(3) → ON(5) → OFF と切り替わります。**`V` を長押し**すると全設定のダイヤルが開きます。
 - **状態が常に見える**：画面の隅に「一括ON:3」「一括OFF」が常に表示されるので、うっかりONのまま掘ることがありません。
 - **ツールがいきなり壊れない**：一括破壊中は耐久が残り1で止まり、警告と効果音で知らせます。
 - **余計なものを壊さない**：ドロップが出ないブロック（石のつるはしでダイヤ鉱石など）は掘らずに残します。隣の別の木や、プレイヤーが設置した葉の飾りも巻き込みません。
@@ -117,18 +87,30 @@ Always in single player; permission level 2 or higher on a server.
 
 ---
 
-### ✨ 機能
-
-#### ⛏️ 立方範囲の採掘
-
-叩いたブロックより下の層を除き、つるはし・シャベル・クワ（苔・スカルク）で、カーソルを中心とした立方範囲（既定 3×3×2）をまとめて掘ります。`cubeBelow` をONにすると下の層も含めて掘ります（3×3×3）。`cubeSameBlock` をONにすると、叩いたブロックと同じブロックだけを掘ります。
-
-#### 🎛️ 設定ダイヤル
+### 🎛️ 設定ダイヤル
 
 `V` を長押しするとダイヤルが開きます。項目を指して `V` を離すと決定です。右クリックか Esc で何も変えずに閉じます。
 
-- サイズ、下掘り、同種のみ、スニーク時のみ、画面表示、ブロック追加。
-- **ブロック追加**（管理者）：手に持ったブロックを、どのツールで一括破壊するか登録します。指して離すだけでゲーム上の適正ツールで登録、クリックすると一覧から自分で選べます。全て外すと登録解除です。
+| 項目 | 内容 |
+|---|---|
+| **サイズ** | OFF → 3 → 5（`V` の短押しと同じ） |
+| **下掘り** | 叩いた位置より下も掘る・刈る（立方範囲の下の層、木の切り株や根） |
+| **同種のみ** | 立方範囲で叩いたブロックと同じものだけを掘り、伐採ではその木自身の葉だけを刈る |
+| **スニーク時のみ** | スニーク中だけ一括破壊する |
+| **画面表示** | 画面の隅の表示を出す・隠す |
+| **ブロック追加** | 手に持ったブロックを、どのツールで一括破壊するか登録する（管理者） |
+
+**ブロック追加**は手に持ったブロックが対象です。指して離すだけで、ゲーム上の適正ツールで登録します。クリックするとダイヤルの横にツール5種（ツルハシ・シャベル・斧・クワ・ハサミ）の一覧が開くので、使いたいツールを選んで `V` を離します。全て外すと登録解除です。他Modのブロックも同じ操作で追加できます。
+
+`V` を押したまま項目をクリックすると、マウスを動かしてもその項目が選ばれたままになります。
+
+---
+
+### ✨ 壊せるもの
+
+#### ⛏️ 立方範囲の採掘
+
+叩いたブロックを中心に、立方範囲（既定 3×3×2、叩いた位置より下の層を除く）をまとめて掘ります。石や鉱石などはつるはし、土・砂・砂利はシャベル、苔やスカルクはクワで掘れます。
 
 #### 🪓 木の一括伐採
 
@@ -137,26 +119,20 @@ Always in single player; permission level 2 or higher on a server.
 - バニラの木すべてと、巨大キノコ（赤・茶）、ネザーの巨大キノコ（真紅・歪んだ）に対応しています。
 - 木は種類ごとに区別されます。オークを切っても隣のシラカバは削れません。
 - 高さ30前後の巨大トウヒや巨大ジャングルも根元から倒れます。
-- 叩いた高さより下は残します。`treeBelow` をONにすると切り株や根も刈ります。
-- 刈るのはその木自身の葉だけです。`treeOtherLeaves` をONにすると、接している別の木の葉も刈ります。
 
 #### 🍃 葉の一括刈り
 
-クワやハサミで葉を叩くと、つながった同じ木の葉をまとめて刈ります。叩いた高さより下は刈りません。
+クワやハサミで葉を叩くと、つながった同じ木の葉をまとめて刈ります。
 
 #### 🌿 マングローブの根
 
 斧で根を叩くと、幹までつながっていれば木全体を、つながっていなければ根だけを刈ります。
 
-#### 🧩 他Modへの対応
-
-他Modのツールやブロックも、コマンドで登録すれば対象にできます。
-
 ---
 
 ### 📦 導入
 
-- **Fabric・NeoForge・Forge** の Minecraft 1.20〜26.3 に対応しています。ローダーと Minecraft のバージョンに合ったファイルを選んでください。各ファイルは名前にあるバージョン、または範囲のバージョンでだけ動きます（例：`bulkmine-1.4.1+neoforge-1.21.5.jar`、1.21.6〜1.21.8 用の `bulkmine-1.4.1+fabric-1.21.6-1.21.8.jar`）。
+- **Fabric・NeoForge・Forge** の Minecraft 1.20〜26.3 に対応しています。ローダーと Minecraft のバージョンに合ったファイルを選んでください。各ファイルは名前にあるバージョン、または範囲のバージョンでだけ動きます（例：`bulkmine-1.5.0+neoforge-1.21.5.jar`、1.21.6〜1.21.8 用の `bulkmine-1.5.0+fabric-1.21.6-1.21.8.jar`）。
 - Fabric では **Fabric API も必要**です。
 - NeoForge 1.20.1 では、Forge 1.20.1 用のファイルを使ってください。
 - 対応していないもの：Forge 1.20.2〜1.20.4、NeoForge 1.20.2 / 1.20.3 / 1.20.5（短期間のベータ版）。
@@ -164,46 +140,10 @@ Always in single player; permission level 2 or higher on a server.
 
 ---
 
-### ⚙️ 設定
+### ⚙️ 細かな設定
 
-`config/bulkmine.json` で、立方サイズの段階、耐久の消費率、伐採の範囲、対象ブロックなどを変更できます。管理者は `/bulkmine` コマンドからツールや対象ブロックを追加・除外できます。
+ここまでの操作はすべてダイヤルでできます。より細かな設定用に、設定ファイルとコマンドもあります。
 
----
-
-### 💬 コマンド
-
-BulkMineの設定はコマンドから変更することができます。
-
-#### 👤 全プレイヤー
-
-シングルプレイではチート無効のままでも使えます。
-
-| コマンド | 内容 |
-|---|---|
-| `/bulkmine config` | 自分の設定とサーバー設定を表示 |
-| `/bulkmine config size <1-15>` | 自分の立方サイズを変更（奇数のみ） |
-| `/bulkmine config cubeBelow <on/off>` | 立方範囲でカーソルより下の層も掘る（既定 off） |
-| `/bulkmine config treeBelow <on/off>` | 伐採・葉・根で叩いた位置より下も刈る（既定 off） |
-| `/bulkmine config cubeSameBlock <on/off>` | 立方範囲でカーソルと同じブロックだけを掘る（既定 off） |
-| `/bulkmine config treeOtherLeaves <on/off>` | 伐採・葉で別の種類の木の葉も刈る（既定 off） |
-
-#### 🛡️ 管理用
-
-シングルプレイでは常に、サーバーでは権限レベル2以上で使えます。
-
-| コマンド | 内容 |
-|---|---|
-| `/bulkmine tool add <アイテム> <ロール>` | ツールを登録 |
-| `/bulkmine tool remove <アイテム> [ロール]` | ツールの登録を解除 |
-| `/bulkmine tool list` | 登録済みツールの一覧 |
-| `/bulkmine block add <ブロック> <種類>` | 対象ブロックを追加 |
-| `/bulkmine block remove <ブロック>` | 対象ブロックから除外 |
-| `/bulkmine block deny <ブロック>` | ブラックリストに追加（一括破壊しない） |
-| `/bulkmine block allow <ブロック>` | ブラックリストから解除 |
-| `/bulkmine block list` | 対象ブロックの件数とブラックリストを表示 |
-| `/bulkmine reload` | 設定ファイルを再読み込み |
-
-- `<アイテム>` や `<ブロック>` の代わりに `hand` と書くと、手に持っているものが対象になります。他Modのツールは手に持って `/bulkmine tool add hand all` を実行するのが簡単です。
-- ロールは `pickaxe` / `axe` / `shovel` / `hoe` / `shears` / `all` です。`pickaxe|shovel` のように連結できます。
-- ブロックの種類は、一括破壊できるツール（`pickaxe` / `shovel` / `axe` / `hoe` / `shears`、同じく連結可）と `log` / `leaves`（追加した木の原木・葉）です。原木にツールを登録すると、そのツールでも伐採できます。
-- コマンドで変更した内容は設定ファイルにすぐ保存されます。
+- `config/bulkmine.json`：サイズの段階、耐久の消費率、伐採の範囲、対象ブロックの一覧など。
+- `/bulkmine config`：自分の設定。3・5 以外の立方サイズも指定できます（`/bulkmine config size 7`）。
+- `/bulkmine tool` / `/bulkmine block`（管理者）：他Modのツールの登録、対象ブロックの一覧やブラックリストの編集。手に持ったものは `hand` で指定できます（例：`/bulkmine tool add hand all`）。

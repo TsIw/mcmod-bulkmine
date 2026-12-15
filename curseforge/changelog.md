@@ -3,8 +3,10 @@
 - Every tool now has its own block list: pickaxe, shovel, axe, hoe and shears. Hoes dig moss and sculk; any tool can be listed on any block, and a tool listed on a log fells the tree.
 - New blocks by default: raw iron and copper blocks, coral blocks, glowstone, every colour of terracotta, pale moss, and farmland (shovel).
 - `/bulkmine block add` takes tool names as kinds and replaces the block's tools; `axe` now means the axe's list, not a custom log (use `log`). Kinds and roles can be separated by `|`, `,` or spaces.
+- The server setting `allowWhileSneaking` is gone: sneaking is now each player's choice ("Sneaking only" on the dial). Without it, sneaking makes no difference.
 - 設定ダイヤルを追加しました。`V` を長押しで開き、項目を指して離すと決定です。サイズ、下掘り、同種のみ、スニーク時のみ、画面表示、ブロック追加。短押しは従来どおりサイズの切り替えです（キーを離した時点で切り替わります）。
 - ブロック追加（管理者）：手に持ったブロックを、どのツールで一括破壊するか登録します。ゲーム上の適正ツールで登録するか、一覧から選べます。全て外すと登録解除です。
 - ツルハシ・シャベル・斧・クワ・ハサミのツールごとに対象ブロックの一覧を持つようにしました。クワで苔やスカルクを掘れます。どのツールでもどのブロックにも登録でき、原木に登録したツールでは伐採します。
 - 既定の対象に、鉄・銅の原石ブロック、サンゴブロック、グロウストーン、全色のテラコッタ、ウロコケブロック、耕地（シャベル）を加えました。
 - `/bulkmine block add` の種類にツール名を指定すると、そのブロックのツールを置き換えます。`axe` は斧の一覧の意味になりました（追加した木の原木は `log`）。種類やロールは `|`・`,`・空白で区切れます。
+- サーバー設定 `allowWhileSneaking` を廃止しました。スニーク時の動作は各プレイヤーが選びます（ダイヤルの「スニーク時のみ」）。OFFならスニークしてもしなくても動作します。

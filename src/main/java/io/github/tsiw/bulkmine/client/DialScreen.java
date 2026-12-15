@@ -67,7 +67,8 @@ public final class DialScreen extends Screen {
 	// Colours, ARGB.
 	private static final int SECTOR = 0x8C000000;
 	private static final int SECTOR_FOCUS = 0x6BBEE1FF;
-	private static final int SECTOR_DISABLED = 0x59000000;
+	/** The same as any other: the grey icon and text say it cannot be chosen. */
+	private static final int SECTOR_DISABLED = SECTOR;
 	private static final int TEXT = 0xFFFFFFFF;
 	private static final int TEXT_DISABLED = 0xFF8A8A8A;
 	private static final int STATE_ON = 0xFF8DFF8D;
@@ -325,27 +326,27 @@ public final class DialScreen extends Screen {
 		ClientPlatform platform = ClientPlatform.get();
 		BulkMineConfig.Client client = ConfigManager.get().client;
 		switch (ITEMS[focus]) {
-			case SIZE -> platform.sendToggle();
+			case SIZE -> {
+				// The dial already shows the size; no action bar message as well.
+				BulkMineClient.quietNextState();
+				platform.sendToggle();
+			}
 			case BELOW -> {
 				boolean on = !below();
 				platform.sendDial(new DialRequest(DialRequest.ACTION_BELOW, on ? 1 : 0, blockId));
-				announce(Item.BELOW, on);
 			}
 			case SAME_KIND -> {
 				boolean on = !sameKind();
 				platform.sendDial(new DialRequest(DialRequest.ACTION_SAME_KIND, on ? 1 : 0, blockId));
-				announce(Item.SAME_KIND, on);
 			}
 			case SNEAK_ONLY -> {
 				client.sneakOnly = !client.sneakOnly;
 				ConfigManager.save();
 				platform.sendDial(new DialRequest(DialRequest.ACTION_SNEAK_ONLY, client.sneakOnly ? 1 : 0, blockId));
-				announce(Item.SNEAK_ONLY, client.sneakOnly);
 			}
 			case HUD -> {
 				client.hudVisible = !client.hudVisible;
 				ConfigManager.save();
-				announce(Item.HUD, client.hudVisible);
 			}
 			case ADD_BLOCK -> applyBlock();
 		}
@@ -361,26 +362,16 @@ public final class DialScreen extends Screen {
 			// Chosen in the list: whatever it says, an empty list included.
 			mask = chosen < 0 ? initialChoice() : chosen;
 			if (mask == state.effective()) {
-				BulkMineClient.announce(Component.translatable("bulkmine.dial.block.unchanged"), false);
 				return;
 			}
-		} else if (state.effective() != 0) {
-			// Only pointed at, and it already works: leave it as it is.
-			BulkMineClient.announce(Component.translatable("bulkmine.dial.block.unchanged"), false);
-			return;
-		} else if (state.appropriate() == 0) {
-			BulkMineClient.announce(Component.translatable("bulkmine.dial.block.no_tool"), false);
+		} else if (state.effective() != 0 || state.appropriate() == 0) {
+			// Only pointed at: leave a block that already works as it is, and
+			// one no tool suits for the list to settle.
 			return;
 		} else {
 			mask = state.appropriate();
 		}
 		ClientPlatform.get().sendDial(new DialRequest(DialRequest.ACTION_BLOCK_TOOLS, mask, blockId));
-	}
-
-	private static void announce(final Item item, final boolean on) {
-		BulkMineClient.announce(Component.translatable("bulkmine.dial.changed",
-				Component.translatable(item.key()),
-				Component.translatable(on ? "bulkmine.dial.on" : "bulkmine.dial.off")), on);
 	}
 
 	// ------------------------------------------------------------ drawing

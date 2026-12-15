@@ -248,7 +248,6 @@ public final class BulkMineCommand {
 		line(source, "rootRadius / maxRoots", server.rootRadius + " / " + server.maxRoots);
 		line(source, "treeRadius", server.treeRadius + " (horizontal)");
 		line(source, "aggregateDrops", String.valueOf(server.aggregateDrops));
-		line(source, "allowWhileSneaking", String.valueOf(server.allowWhileSneaking));
 		line(source, "requireCorrectTool", String.valueOf(server.requireCorrectTool));
 		line(source, "durabilityChance", server.durabilityChance + "%");
 		line(source, "durabilityWarningSound",

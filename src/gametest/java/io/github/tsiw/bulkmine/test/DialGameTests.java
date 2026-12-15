@@ -73,17 +73,15 @@ public class DialGameTests {
 	}
 
 	@BulkTest
-	public void sneakingOnlyOverridesTheServersSneakRule(final TestContext helper) {
+	public void sneakingMakesNoDifferenceByDefault(final TestContext helper) {
 		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
-		config().allowWhileSneaking = false;
-		PlayerSettings.setSneakOnly(player, true);
+		PlayerSettings.forget(player);
 		BlockPos origin = new BlockPos(3, 3, 3);
 		cube(helper, origin);
 
 		player.setShiftKeyDown(true);
 		mine(helper, player, origin);
 		player.setShiftKeyDown(false);
-		PlayerSettings.forget(player);
 
 		helper.assertBlockNotPresent(Blocks.STONE, origin.offset(1, 0, 0));
 		helper.succeed();
@@ -115,7 +113,7 @@ public class DialGameTests {
 		helper.assertTrue(BlockWhitelist.rolesFor(Blocks.OAK_PLANKS.defaultBlockState()).equals(EnumSet.of(Role.SHEARS)),
 				"the whitelist was not reloaded");
 
-		BulkMineGameTests.resetConfig();
+		BulkMineGameTests.restoreConfigFile();
 		helper.succeed();
 	}
 
@@ -141,7 +139,7 @@ public class DialGameTests {
 				&& BlockWhitelist.rolesFor(Blocks.OAK_LOG.defaultBlockState()).equals(EnumSet.of(Role.AXE)),
 				"choosing the axe did not bring the log back");
 
-		BulkMineGameTests.resetConfig();
+		BulkMineGameTests.restoreConfigFile();
 		helper.succeed();
 	}
 
