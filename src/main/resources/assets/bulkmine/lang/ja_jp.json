@@ -41,8 +41,8 @@
 	"bulkmine.command.reloaded": "設定を再読込しました",
 	"bulkmine.command.error.not_a_block": "%s は設置可能なブロックではありません",
 	"bulkmine.command.error.empty_hand": "何も持っていません",
-	"bulkmine.command.error.bad_role": "不明なロール '%s'（pickaxe / axe / shovel / all のいずれか）",
-	"bulkmine.command.error.bad_kind": "不明な種類 '%s'（pickaxe / shovel / log / leaves のいずれか）",
+	"bulkmine.command.error.bad_role": "不明なロール '%s'（pickaxe / axe / shovel / hoe / shears / all のいずれか）",
+	"bulkmine.command.error.bad_kind": "不明な種類 '%s'（pickaxe / shovel / axe / hoe / shears / log / leaves のいずれか）",
 	"bulkmine.command.error.mixed_kinds": "log と leaves は他の種類と組み合わせられません",
 	"bulkmine.command.error.bad_size": "サイズは 1〜%s の奇数で指定してください"
 }

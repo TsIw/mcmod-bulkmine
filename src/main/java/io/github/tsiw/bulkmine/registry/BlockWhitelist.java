@@ -4,15 +4,19 @@ import io.github.tsiw.bulkmine.BulkMine;
 import io.github.tsiw.bulkmine.Role;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -31,16 +35,19 @@ public final class BlockWhitelist {
 	private BlockWhitelist() {
 	}
 
-	private static volatile Matcher pickaxe = Matcher.EMPTY;
-	private static volatile Matcher shovel = Matcher.EMPTY;
+	/** Per tool, the blocks registered for it. A role missing here lists nothing. */
+	private static volatile Map<Role, Matcher> byRole = Map.of();
 	private static volatile Matcher blacklist = Matcher.EMPTY;
 	/** File-managed trees in file order, then the custom group. */
 	private static volatile List<TreeGroup> groups = List.of();
 
 	public static void reload(final BulkMineConfig config) {
 		BulkMineConfig.Blocks blocks = config.server.blocks;
-		pickaxe = Matcher.of(blocks.pickaxe, "pickaxe");
-		shovel = Matcher.of(blocks.shovel, "shovel");
+		Map<Role, Matcher> lists = new EnumMap<>(Role.class);
+		for (Role role : Role.values()) {
+			lists.put(role, Matcher.of(blocks.listFor(role), role.serialized()));
+		}
+		byRole = lists;
 		blacklist = Matcher.of(blocks.blacklist, "blacklist");
 
 		List<TreeGroup> loaded = new ArrayList<>();
@@ -116,28 +123,103 @@ public final class BlockWhitelist {
 	}
 
 	/**
-	 * The roles that may break this block in cube mode, or an empty set when it
-	 * is off limits. Anything belonging to a tree is excluded even for a tool
-	 * that could dig it: trees are felled, so digging beside one never eats it.
+	 * The tools that may start a bulk break on this block, or an empty set
+	 * when it is off limits. What the break then does follows from the block,
+	 * not the tool: a log is felled, a leaf or root clears from there, and
+	 * anything else is dug as a cube.
+	 *
+	 * <p>A block on any of the per-tool lists takes exactly the tools it is
+	 * listed for. A block of a tree that is on none of them falls back to the
+	 * game's own idea of the right tool -- an axe for a log, a hoe or shears
+	 * for leaves -- so trees work without listing anything.
 	 */
-	public static Set<Role> cubeRolesFor(final BlockState state) {
-		EnumSet<Role> roles = EnumSet.noneOf(Role.class);
+	public static Set<Role> rolesFor(final BlockState state) {
 		if (blacklist.test(state)) {
-			return roles;
+			return EnumSet.noneOf(Role.class);
 		}
-		for (TreeGroup group : groups) {
-			if (group.contains(state)) {
-				return roles;
-			}
+		Set<Role> listed = listedRoles(state);
+		if (!listed.isEmpty()) {
+			return listed;
 		}
 
-		if (pickaxe.test(state)) {
-			roles.add(Role.PICKAXE);
+		EnumSet<Role> fallback = EnumSet.noneOf(Role.class);
+		boolean log = false;
+		boolean member = false;
+		for (TreeGroup group : groups) {
+			if (group.logs.test(state)) {
+				log = true;
+			}
+			member |= group.contains(state);
 		}
-		if (shovel.test(state)) {
-			roles.add(Role.SHOVEL);
+		if (!member) {
+			return fallback;
+		}
+		if (log) {
+			fallback.add(Role.AXE);
+		}
+		fallback.addAll(appropriateRoles(state));
+		return fallback;
+	}
+
+	/**
+	 * The tools that may dig this block as part of a cube. Anything belonging
+	 * to a tree is excluded even for a tool listed for it: trees are felled,
+	 * so digging beside one never eats it.
+	 */
+	public static Set<Role> cubeRolesFor(final BlockState state) {
+		for (TreeGroup group : groups) {
+			if (group.contains(state)) {
+				return EnumSet.noneOf(Role.class);
+			}
+		}
+		return rolesFor(state);
+	}
+
+	/** The per-tool lists that name this block, blacklist aside. */
+	public static Set<Role> listedRoles(final BlockState state) {
+		EnumSet<Role> roles = EnumSet.noneOf(Role.class);
+		for (Map.Entry<Role, Matcher> entry : byRole.entrySet()) {
+			if (entry.getValue().test(state)) {
+				roles.add(entry.getKey());
+			}
 		}
 		return roles;
+	}
+
+	/**
+	 * The tools the game itself counts as right for this block, from its
+	 * {@code mineable} tags -- plus shears for the blocks they cut quickly.
+	 * Swords are fast on leaves too but deliberately do not count, or a
+	 * missed swing in a fight would clear the canopy.
+	 */
+	public static Set<Role> appropriateRoles(final BlockState state) {
+		EnumSet<Role> roles = EnumSet.noneOf(Role.class);
+		if (state.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
+			roles.add(Role.PICKAXE);
+		}
+		if (state.is(BlockTags.MINEABLE_WITH_AXE)) {
+			roles.add(Role.AXE);
+		}
+		if (state.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
+			roles.add(Role.SHOVEL);
+		}
+		if (state.is(BlockTags.MINEABLE_WITH_HOE)) {
+			roles.add(Role.HOE);
+		}
+		if (state.is(BlockTags.LEAVES) || state.is(BlockTags.WOOL) || state.is(Blocks.COBWEB)) {
+			roles.add(Role.SHEARS);
+		}
+		return roles;
+	}
+
+	/** Whether this block is a log, leaf or root of any tree. */
+	public static boolean isTreeMember(final BlockState state) {
+		for (TreeGroup group : groups) {
+			if (group.contains(state)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static boolean isBlacklisted(final BlockState state) {

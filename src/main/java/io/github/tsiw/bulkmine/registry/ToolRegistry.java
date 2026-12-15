@@ -3,6 +3,7 @@ package io.github.tsiw.bulkmine.registry;
 import io.github.tsiw.bulkmine.BulkMine;
 import io.github.tsiw.bulkmine.Role;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
+import io.github.tsiw.bulkmine.platform.Platform;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -17,10 +18,11 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Which tools count as which {@link Role}.
  *
- * <p>Vanilla pickaxes, axes and shovels are always recognised through their
- * item tags. Anything else -- a paxel from another mod, say -- is opt-in via
- * the config or {@code /bulkmine tool add}, which keeps this mod from
- * depending on any particular tool mod being installed.
+ * <p>Vanilla pickaxes, axes, shovels and hoes are always recognised through
+ * their item tags, and shears the way each loader recognises them. Anything
+ * else -- a paxel from another mod, say -- is opt-in via the config or
+ * {@code /bulkmine tool add}, which keeps this mod from depending on any
+ * particular tool mod being installed.
  */
 public final class ToolRegistry {
 	private ToolRegistry() {
@@ -75,6 +77,12 @@ public final class ToolRegistry {
 		}
 		if (stack.is(ItemTags.SHOVELS)) {
 			roles.add(Role.SHOVEL);
+		}
+		if (stack.is(ItemTags.HOES)) {
+			roles.add(Role.HOE);
+		}
+		if (Platform.get().isShears(stack)) {
+			roles.add(Role.SHEARS);
 		}
 
 		Set<Role> extra = configured.get(stack.getItem());

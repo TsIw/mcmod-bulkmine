@@ -11,7 +11,7 @@ import java.nio.file.Path;
  *
  * <p>From the project root:
  * <pre>
- * javac -d build/tmp/gen src/main/java/io/github/tsiw/bulkmine/config/BulkMineConfig.java \
+ * javac -d build/tmp/gen src/main/java/io/github/tsiw/bulkmine/Role.java src/main/java/io/github/tsiw/bulkmine/config/BulkMineConfig.java \
  *       src/main/java/io/github/tsiw/bulkmine/config/BlockDefaults.java \
  *       src/main/java/io/github/tsiw/bulkmine/config/ConfigWriter.java tools/DumpDefaultConfig.java
  * java -cp build/tmp/gen io.github.tsiw.bulkmine.config.DumpDefaultConfig

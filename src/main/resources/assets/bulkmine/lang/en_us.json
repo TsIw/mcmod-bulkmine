@@ -41,8 +41,8 @@
 	"bulkmine.command.reloaded": "Reloaded config",
 	"bulkmine.command.error.not_a_block": "%s is not a placeable block",
 	"bulkmine.command.error.empty_hand": "You are not holding anything",
-	"bulkmine.command.error.bad_role": "Unknown role '%s' (expected pickaxe, axe, shovel or all)",
-	"bulkmine.command.error.bad_kind": "Unknown kind '%s' (expected pickaxe, shovel, log or leaves)",
+	"bulkmine.command.error.bad_role": "Unknown role '%s' (expected pickaxe, axe, shovel, hoe, shears or all)",
+	"bulkmine.command.error.bad_kind": "Unknown kind '%s' (expected pickaxe, shovel, axe, hoe, shears, log or leaves)",
 	"bulkmine.command.error.mixed_kinds": "log and leaves cannot be combined with any other kind",
 	"bulkmine.command.error.bad_size": "Size must be an odd number from 1 to %s"
 }

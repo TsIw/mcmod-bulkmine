@@ -3,7 +3,6 @@ package io.github.tsiw.bulkmine.mining;
 import io.github.tsiw.bulkmine.Role;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
 import io.github.tsiw.bulkmine.config.ConfigManager;
-import io.github.tsiw.bulkmine.platform.Platform;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.registry.BlockWhitelist.TreeGroup;
 import io.github.tsiw.bulkmine.registry.ToolRegistry;
@@ -18,7 +17,6 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -72,7 +70,6 @@ public final class BreakHandler {
 		}
 
 		ItemStack tool = TOOL_SNAPSHOTS.getOrDefault(serverPlayer.getUUID(), serverPlayer.getMainHandItem());
-		// May be empty: hoes and shears hold no role, yet clear leaves.
 		Set<Role> roles = ToolRegistry.rolesOf(tool);
 
 		Reach reach = new Reach(PlayerSettings.cubeSize(serverPlayer),
@@ -111,10 +108,12 @@ public final class BreakHandler {
 	}
 
 	/**
-	 * Picks what one swing breaks, by what was hit: a log fells its tree, a
-	 * root clears roots or fells the tree they lead to, a leaf clears leaves,
-	 * and anything else on a cube list digs a cube. Trees are checked first,
-	 * so a block the file gives to a tree is never also dug as a cube.
+	 * Picks what one swing breaks. Whether the tool may start anything at all
+	 * is the block's say ({@link BlockWhitelist#rolesFor}); what it then does
+	 * follows from what was hit: a log fells its tree, a root clears roots or
+	 * fells the tree they lead to, a leaf clears leaves, and anything else
+	 * digs a cube. Trees are checked first, so a block the file gives to a
+	 * tree is never also dug as a cube.
 	 */
 	private static List<BlockPos> selectTargets(
 			final ServerLevel level, final BlockPos origin, final BlockState state,
@@ -134,27 +133,17 @@ public final class BreakHandler {
 		List<TreeGroup> leafGroups = logGroup == null && rootGroup == null
 				? BlockWhitelist.groupsForLeaf(state) : List.of();
 
+		if (!overlaps(BlockWhitelist.rolesFor(state), roles)) {
+			return List.of();
+		}
+
 		if (logGroup != null) {
-			if (!roles.contains(Role.AXE)) {
-				return List.of();
-			}
 			targets = fell(level, origin, logGroup, config, reach);
 		} else if (rootGroup != null) {
-			if (!suits(tool, state)) {
-				return List.of();
-			}
 			targets = fromRoot(level, origin, rootGroup, roles, config, reach);
 		} else if (!leafGroups.isEmpty()) {
-			if (!suits(tool, state)) {
-				return List.of();
-			}
 			targets = fromLeaf(level, origin, state, leafGroups, config, reach);
 		} else {
-			Set<Role> required = BlockWhitelist.cubeRolesFor(state);
-			if (required.isEmpty() || !overlaps(required, roles)) {
-				return List.of();
-			}
-
 			targets = new ArrayList<>();
 			for (BlockPos candidate : CubeMiner.collect(origin, reach.cubeSize(), reach.cubeBelow())) {
 				BlockState found = level.getBlockState(candidate);
@@ -171,20 +160,6 @@ public final class BreakHandler {
 		}
 
 		return config.requireCorrectTool ? harvestable(level, targets, tool) : targets;
-	}
-
-	/**
-	 * Whether this is the tool for clearing leaves or roots from: the one the
-	 * game itself counts as right for the block -- a hoe for leaves and wart,
-	 * an axe for mushroom caps and mangrove roots -- or shears on leaves.
-	 * Swords are fast on leaves too but deliberately do not count, or a missed
-	 * swing in a fight would clear the canopy.
-	 */
-	private static boolean suits(final ItemStack tool, final BlockState state) {
-		if (tool.isCorrectToolForDrops(state)) {
-			return true;
-		}
-		return state.is(BlockTags.LEAVES) && Platform.get().isShears(tool);
 	}
 
 	/** Drops the targets this tool would break for nothing. */
@@ -241,8 +216,9 @@ public final class BreakHandler {
 		int floor = reach.treeFloor(origin);
 		TreeFeller.RootSearch search = TreeFeller.searchRoots(
 				level, origin, group, floor, config.rootRadius, config.maxRoots);
-		// Felling takes logs, which needs the same axe role as cutting a log.
-		if (search.firstLog() == null || !roles.contains(Role.AXE)) {
+		// Felling takes logs, so it needs a tool that could fell from the log.
+		if (search.firstLog() == null
+				|| !overlaps(BlockWhitelist.rolesFor(level.getBlockState(search.firstLog())), roles)) {
 			return search.roots();
 		}
 

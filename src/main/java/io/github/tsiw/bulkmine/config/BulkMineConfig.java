@@ -1,5 +1,6 @@
 package io.github.tsiw.bulkmine.config;
 
+import io.github.tsiw.bulkmine.Role;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -85,6 +86,9 @@ public final class BulkMineConfig {
 	public static final class Blocks {
 		public List<String> pickaxe = new ArrayList<>(BlockDefaults.PICKAXE);
 		public List<String> shovel = new ArrayList<>(BlockDefaults.SHOVEL);
+		public List<String> axe = new ArrayList<>();
+		public List<String> hoe = new ArrayList<>(BlockDefaults.HOE);
+		public List<String> shears = new ArrayList<>();
 		/** File-managed: one entry per kind of tree. Commands never change these. */
 		public List<Tree> trees = BlockDefaults.trees();
 		/** Command-managed, and one group: its logs and leaves mix freely. */
@@ -99,6 +103,17 @@ public final class BulkMineConfig {
 		 */
 		public List<String> fellable;
 		public List<String> leaves;
+
+		/** The list of blocks registered for this tool. */
+		public List<String> listFor(final Role role) {
+			return switch (role) {
+				case PICKAXE -> pickaxe;
+				case SHOVEL -> shovel;
+				case AXE -> axe;
+				case HOE -> hoe;
+				case SHEARS -> shears;
+			};
+		}
 	}
 
 	/**
@@ -137,6 +152,9 @@ public final class BulkMineConfig {
 		}
 		server.blocks.pickaxe = orEmpty(server.blocks.pickaxe);
 		server.blocks.shovel = orEmpty(server.blocks.shovel);
+		server.blocks.axe = orEmpty(server.blocks.axe);
+		server.blocks.hoe = orEmpty(server.blocks.hoe);
+		server.blocks.shears = orEmpty(server.blocks.shears);
 		server.blocks.blacklist = orEmpty(server.blocks.blacklist);
 		if (server.blocks.trees == null) {
 			server.blocks.trees = BlockDefaults.trees();

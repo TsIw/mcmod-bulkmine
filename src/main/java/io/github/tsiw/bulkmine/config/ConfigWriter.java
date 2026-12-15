@@ -99,9 +99,10 @@ public final class ConfigWriter {
     "durabilityWarningSound": ${durabilityWarningSound},
 
     // Extra tools, on top of the vanilla #minecraft:pickaxes / axes / shovels
-    // which are always recognised. Add other mods' tools in game with
+    // / hoes and shears which are always recognised. Add other mods' tools in
+    // game with
     //   /bulkmine tool add hand all
-    // Roles: pickaxe, axe, shovel.
+    // Roles: pickaxe, axe, shovel, hoe, shears.
     "tools": ${tools},
 
     // Every block bulk breaking may touch, spelled out. An entry is either a
@@ -109,18 +110,28 @@ public final class ConfigWriter {
     // line to stop that block being included -- naturally generated blocks
     // are listed individually so any of them can be dropped.
     "blocks": {
-      // Mined as a cube by a pickaxe-role / shovel-role tool.
-      // In game: /bulkmine block add|remove <block> pickaxe|shovel
+      // Which tools start a bulk break on which blocks, one list per tool.
+      // What the swing does follows from the block: a block of a tree below
+      // is felled or cleared, anything else is dug as a cube. A block listed
+      // here takes exactly the tools it is listed under; a tree's block that
+      // is listed nowhere takes the tool the game considers right for it (an
+      // axe for logs, a hoe or shears for leaves).
+      // In game: /bulkmine block add <block> pickaxe|shovel|axe|hoe|shears
       "pickaxe": ${pickaxe},
 
       "shovel": ${shovel},
 
-      // One entry per kind of tree. Cutting a log with an axe-role tool fells
-      // that tree and clears its own leaves, and nothing belonging to another
-      // tree. Hitting a leaf with the tool the game considers right for it
-      // (or shears) clears the connected leaves at or above it. Hitting a
-      // root clears the roots at or above it, or the whole tree if they lead
-      // to its trunk. Edit here only -- commands never change these.
+      "axe": ${axe},
+
+      "hoe": ${hoe},
+
+      "shears": ${shears},
+
+      // One entry per kind of tree. Cutting a log fells that tree and clears
+      // its own leaves, and nothing belonging to another tree. Hitting a leaf
+      // clears the connected leaves at or above it. Hitting a root clears the
+      // roots at or above it, or the whole tree if they lead to its trunk.
+      // Edit here only -- commands never change these.
       "trees": ${trees},
 
       // Your own additions, all treated as ONE tree: its logs and leaves are
@@ -172,6 +183,9 @@ public final class ConfigWriter {
 		values.put("tools", renderTools(s.tools));
 		values.put("pickaxe", renderIds(s.blocks.pickaxe, 8));
 		values.put("shovel", renderIds(s.blocks.shovel, 8));
+		values.put("axe", renderIds(s.blocks.axe, 8));
+		values.put("hoe", renderIds(s.blocks.hoe, 8));
+		values.put("shears", renderIds(s.blocks.shears, 8));
 		values.put("trees", renderTrees(s.blocks.trees));
 		values.put("customTree", renderTree(s.blocks.customTree, false, 6));
 		values.put("blacklist", renderIds(s.blocks.blacklist, 8));

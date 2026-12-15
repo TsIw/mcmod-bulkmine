@@ -97,7 +97,7 @@ F1（UI非表示）とF3（デバッグ画面）の間は隠れます。
 
 どこを叩くかで動作が変わります。
 
-| 叩いたもの | 道具 | 刈られるもの |
+| 叩いたもの | 既定の道具 | 刈られるもの |
 |---|---|---|
 | 原木・柄 | 斧 | 叩いた高さ以上の同じ木の原木と、その木の葉（全方向） |
 | 葉・傘 | その葉に本来の適正ツール（下表）、葉ならハサミも | つながった同じ木の葉。**叩いた高さより下は刈らない**。原木は刈らない |
@@ -108,7 +108,9 @@ F1（UI非表示）とF3（デバッグ画面）の間は隠れます。
 | 普通の葉、ネザーウォートブロック、シュルームライト | クワ（葉はハサミも可） |
 | キノコの傘 | 斧 |
 
-剣も葉を速く壊せますが、戦闘中の空振りで樹冠を刈ってしまわないよう対象外です。クワとハサミはツール登録なしで使えます。Paxelはクワの適正も持つので葉にも効きます。
+剣も葉を速く壊せますが、戦闘中の空振りで樹冠を刈ってしまわないよう対象外です。
+
+「既定の道具」は、そのブロックがツールごとの一覧（後述）のどれにも載っていないときに使われます。たとえば `/bulkmine block add minecraft:oak_log pickaxe|axe` とすると、オークはつるはしでも斧でも伐採できます（一覧に載せると、載せたツールだけになります）。
 
 斜め方向を含む26方向をたどり、原木は叩いた位置より下には伸びません（切り株が残ります）。探索範囲は原木から**水平方向に** `treeRadius`（既定16）までで、高さには制限がありません。高さ30前後になる巨大トウヒや巨大ジャングルも根元から倒れます。
 
@@ -170,7 +172,16 @@ F1（UI非表示）とF3（デバッグ画面）の間は隠れます。
 
 ## 対象になるツール
 
-バニラのつるはし・斧・シャベルは常に認識されます。
+バニラのつるはし・斧・シャベル・クワ・ハサミは常に認識されます。
+
+どのツールでどのブロックを一括破壊できるかは、ツールごとの一覧（`pickaxe` / `shovel` / `axe` / `hoe` / `shears`）で決まります。何が起きるかはブロックで決まり、木の原木なら伐採、葉なら葉刈り、それ以外なら立方範囲の採掘です。たとえば板材を `axe` に載せると、斧で板材を立方範囲に掘れます。
+
+| 一覧 | 既定で載っているもの |
+|---|---|
+| `pickaxe` | 石・深層岩などの自然生成の石材、鉱石、原石ブロック、テラコッタ（全色）、氷、サンゴブロック、グロウストーンなど |
+| `shovel` | 土・草・砂・砂利・粘土・雪・ソウルサンド、耕地、苔ブロックなど |
+| `hoe` | 苔ブロック、ペールモスブロック、スカルク、スカルクヴェイン |
+| `axe` / `shears` | なし（木は上記の既定の道具で伐採・葉刈りできます） |
 
 **他のModのツールは自動では登録されません。** 手に持って以下を実行してください。
 
@@ -239,9 +250,11 @@ ON/OFFの切替コマンドはありません。`V` キーがサイズ選択も�
 | `/bulkmine block list` | 各一覧の件数とブラックリストを表示 |
 | `/bulkmine reload` | 設定ファイルを再読込 |
 
-ツールのロールは `pickaxe` / `axe` / `shovel` / `all` で、`|` または `,` で連結できます（例: `pickaxe|shovel`）。
+ツールのロールは `pickaxe` / `axe` / `shovel` / `hoe` / `shears` / `all` で、`|`・`,`・空白で連結できます（例: `pickaxe|shovel`）。
 
-ブロックの種類は `pickaxe` / `shovel`（立方範囲）と `log` / `leaves`（カスタム組の原木・葉）です。`pickaxe|shovel` は連結できますが、`log` と `leaves` は単独で指定します。以前の `axe` は `log` として受け付けます。組み込みの木に含まれるブロックは追加・除外できないので、設定ファイルで編集するか `deny` で除外してください。
+ブロックの種類は、ツール（`pickaxe` / `shovel` / `axe` / `hoe` / `shears`、連結可）か、カスタム組の `log` / `leaves`（単独で指定）です。ツールを指定すると、そのブロックを一括破壊できるツールが**指定したものだけ**になります。組み込みの木の原木・葉にもツールは指定できますが、カスタム組には追加できないので、木の組そのものは設定ファイルで編集してください。
+
+1.4 以前の `axe` は「カスタム組の原木」の意味でしたが、1.5 からは「斧で一括破壊する」の意味です。他Modの木をカスタム組に入れるときは `log` を使ってください。
 
 コマンドで変更した内容は設定ファイルへ即座に書き戻されます。
 
@@ -441,7 +454,7 @@ gradlew :26.2-fabric:runClient -PquickPlay=localhost:25565 -Pusername=Tester
 `src/main/resources/default-config.json` は手書きせず、`ConfigWriter` から生成します。ゲームテストが両者の一致を検証しているので、`ConfigWriter` を変更したら必ず再生成してください。
 
 ```
-javac -d build/tmp/gen src/main/java/io/github/tsiw/bulkmine/config/BulkMineConfig.java src/main/java/io/github/tsiw/bulkmine/config/BlockDefaults.java src/main/java/io/github/tsiw/bulkmine/config/ConfigWriter.java tools/DumpDefaultConfig.java
+javac -d build/tmp/gen src/main/java/io/github/tsiw/bulkmine/Role.java src/main/java/io/github/tsiw/bulkmine/config/BulkMineConfig.java src/main/java/io/github/tsiw/bulkmine/config/BlockDefaults.java src/main/java/io/github/tsiw/bulkmine/config/ConfigWriter.java tools/DumpDefaultConfig.java
 java -cp build/tmp/gen io.github.tsiw.bulkmine.config.DumpDefaultConfig
 ```
 

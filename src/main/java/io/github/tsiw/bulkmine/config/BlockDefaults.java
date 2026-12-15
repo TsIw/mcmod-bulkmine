@@ -11,8 +11,10 @@ import java.util.List;
  * generated blocks -- can be removed by deleting the line.
  *
  * <p>Selection rule: naturally generated blocks only. Crafted or processed
- * blocks (planks, bricks, polished and chiselled variants) are left out, with
- * cobblestone and dirt paths as the two deliberate exceptions.
+ * blocks (planks, bricks, polished and chiselled variants) are left out. The
+ * deliberate exceptions are cobblestone, dirt paths and farmland, which the
+ * player makes by working the ground, and the terracotta colours badlands
+ * never grow, so that every dyed terracotta behaves the same.
  */
 final class BlockDefaults {
 	private BlockDefaults() {
@@ -38,6 +40,20 @@ final class BlockDefaults {
 			"minecraft:red_sandstone",
 			"minecraft:amethyst_block",
 			"minecraft:budding_amethyst",
+			// Large ore veins
+			"minecraft:raw_iron_block",
+			"minecraft:raw_copper_block",
+			// Coral reefs
+			"minecraft:tube_coral_block",
+			"minecraft:brain_coral_block",
+			"minecraft:bubble_coral_block",
+			"minecraft:fire_coral_block",
+			"minecraft:horn_coral_block",
+			"minecraft:dead_tube_coral_block",
+			"minecraft:dead_brain_coral_block",
+			"minecraft:dead_bubble_coral_block",
+			"minecraft:dead_fire_coral_block",
+			"minecraft:dead_horn_coral_block",
 			// Badlands
 			"minecraft:terracotta",
 			"minecraft:white_terracotta",
@@ -46,6 +62,18 @@ final class BlockDefaults {
 			"minecraft:red_terracotta",
 			"minecraft:brown_terracotta",
 			"minecraft:light_gray_terracotta",
+			// The colours badlands never grow, listed so that every dyed
+			// terracotta behaves alike
+			"minecraft:magenta_terracotta",
+			"minecraft:light_blue_terracotta",
+			"minecraft:lime_terracotta",
+			"minecraft:pink_terracotta",
+			"minecraft:gray_terracotta",
+			"minecraft:cyan_terracotta",
+			"minecraft:purple_terracotta",
+			"minecraft:blue_terracotta",
+			"minecraft:green_terracotta",
+			"minecraft:black_terracotta",
 			// Frozen
 			"minecraft:ice",
 			"minecraft:packed_ice",
@@ -56,6 +84,7 @@ final class BlockDefaults {
 			"minecraft:blackstone",
 			"minecraft:magma_block",
 			"minecraft:crying_obsidian",
+			"minecraft:glowstone",
 			// Sulfur caves (26.2)
 			"minecraft:sulfur",
 			"minecraft:potent_sulfur",
@@ -92,9 +121,11 @@ final class BlockDefaults {
 			"minecraft:podzol",
 			"minecraft:mycelium",
 			"minecraft:moss_block",
+			"minecraft:pale_moss_block",
 			"minecraft:mud",
 			"minecraft:muddy_mangrove_roots",
 			"minecraft:dirt_path",
+			"minecraft:farmland",
 			"minecraft:sand",
 			"minecraft:red_sand",
 			"minecraft:gravel",
@@ -104,6 +135,17 @@ final class BlockDefaults {
 			"minecraft:powder_snow",
 			"minecraft:soul_sand",
 			"minecraft:soul_soil");
+
+	/**
+	 * Moss is listed under both the shovel and the hoe: the hoe is the
+	 * game's own tool for it, the shovel is what a player clearing a lush
+	 * cave down to the dirt already holds.
+	 */
+	static final List<String> HOE = List.of(
+			"minecraft:moss_block",
+			"minecraft:pale_moss_block",
+			"minecraft:sculk",
+			"minecraft:sculk_vein");
 
 	/**
 	 * One entry per kind of tree. Felling only ever touches the blocks of the
