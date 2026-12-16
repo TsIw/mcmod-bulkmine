@@ -45,13 +45,15 @@ public final class ComposeShots {
 		copy("hud-off", "01-initial");
 		copy("hud-on-3", "02-toggle-on");
 		toggleCycle("03-toggle-cycle");
-		copy("durability-warning", "04-durability-warning");
-		command("05-add-block");
-		beforeAfter("stone", "06-stone");
-		beforeAfter("dirt", "07-dirt");
-		beforeAfter("tree", "08-tree");
+		copy("dial", "04-dial");
+		copy("dial-add", "05-dial-add-block");
+		copy("durability-warning", "06-durability-warning");
+		beforeAfter("stone", "07-stone");
+		beforeAfter("dirt", "08-dirt");
+		beforeAfter("tree", "09-tree");
 
 		gif("toggle", "toggle");
+		gif("dial", "dial");
 		gif("durability", "durability-warning");
 		gif("stone", "stone");
 		gif("dirt", "dirt");
@@ -114,26 +116,6 @@ public final class ComposeShots {
 			arrow(g, x + gap / 6, pad * 2 + ch / 2, x + gap - gap / 6, ch / 6, "V");
 			x += gap;
 		}
-		g.dispose();
-		write(image, name);
-	}
-
-	/** Chat typed, then the command's answer, one above the other. */
-	private static void command(final String name) throws IOException {
-		BufferedImage typed = read("command-typed");
-		BufferedImage result = read("command-result-chat");
-		int w = typed.getWidth();
-		int h = typed.getHeight();
-		// The chat sits in the lower left.
-		int cropW = w * 5 / 8;
-		int cropH = h / 5;
-		BufferedImage image = new BufferedImage(cropW, cropH * 2, BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = graphics(image);
-		g.drawImage(typed.getSubimage(0, h - cropH, cropW, cropH), 0, 0, null);
-		g.drawImage(result.getSubimage(0, h - cropH, cropW, cropH), 0, cropH, null);
-		g.setColor(Color.WHITE);
-		g.setStroke(new BasicStroke(Math.max(2, w / 480f)));
-		g.drawLine(0, cropH, cropW, cropH);
 		g.dispose();
 		write(image, name);
 	}

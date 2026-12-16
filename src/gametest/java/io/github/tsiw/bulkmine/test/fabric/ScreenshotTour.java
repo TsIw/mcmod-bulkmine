@@ -1,6 +1,12 @@
 package io.github.tsiw.bulkmine.test.fabric;
 
+import io.github.tsiw.bulkmine.Role;
+import io.github.tsiw.bulkmine.client.BulkMineClient;
 import io.github.tsiw.bulkmine.client.ClientState;
+import io.github.tsiw.bulkmine.client.DialScreen;
+import io.github.tsiw.bulkmine.command.BulkMineCommand;
+import io.github.tsiw.bulkmine.config.ConfigManager;
+import io.github.tsiw.bulkmine.registry.BlockWhitelist;
 import io.github.tsiw.bulkmine.state.PlayerSettings;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
@@ -8,6 +14,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,6 +28,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -75,7 +83,12 @@ public class ScreenshotTour implements FabricClientGameTest {
 
 	private void run() {
 		String[] size = System.getProperty("bulkmine.shots.size", "1920x1080").split("x");
-		context.runOnClient(minecraft -> minecraft.options.pauseOnLostFocus = false);
+		context.runOnClient(minecraft -> {
+			minecraft.options.pauseOnLostFocus = false;
+			// The status line on and sneaking free, whatever the last run left.
+			ConfigManager.get().client.hudVisible = true;
+			ConfigManager.get().client.sneakOnly = false;
+		});
 		context.getInput().resizeWindow(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -95,7 +108,7 @@ public class ScreenshotTour implements FabricClientGameTest {
 			dirt(home.offset(30, 0, -40));
 			tree(home.offset(60, 0, -40));
 			durability(home.offset(90, 0, -40));
-			blockCommand(home.offset(120, 0, -40));
+			dial(home.offset(120, 0, -40));
 		}
 	}
 
@@ -175,29 +188,93 @@ public class ScreenshotTour implements FabricClientGameTest {
 		frames("durability", frame + 4, 26);
 	}
 
-	/** Adding a block from the chat, and what the command answers. */
-	private void blockCommand(final BlockPos at) {
-		clearArea(at);
-		// A block the default lists leave out; removed first so the add is
-		// news however often the tour runs.
-		command("bulkmine block remove minecraft:cyan_terracotta");
-		hold(Items.DIAMOND_PICKAXE, 0);
-		stand(at, at.offset(0, 0, -8));
-		context.waitTicks(20);
+	/**
+	 * The dial: held open, the mouse goes round it, then "add block" is
+	 * clicked and the shovel ticked for the planks in hand, and V let go.
+	 * Stills dial (dig below pointed at) and dial-add (the tool list open).
+	 */
+	private void dial(final BlockPos at) {
+		cliff(at, "stone", "grass_block");
+		ores(at);
+		// Planks are on no list by default, so the game's own choice shows.
+		server.runOnServer(s -> {
+			BulkMineCommand.setBlockTools(Blocks.OAK_PLANKS, EnumSet.noneOf(Role.class));
+			ServerPlayer player = player(s);
+			PlayerSettings.setEnabled(player, true);
+			PlayerSettings.setCubeSize(player, 3);
+			PlayerSettings.setCubeBelow(player, false);
+			PlayerSettings.setTreeBelow(player, false);
+		});
+		hold(Items.OAK_PLANKS, 0);
+		// Up over the cliff: a quiet sky behind the dial, and no block outlined.
+		stand(at, at.offset(0, 9, -9));
+		context.waitTicks(80);
 
-		context.getInput().pressKey(options -> options.keyChat);
-		context.waitTicks(5);
-		context.getInput().typeChars("/bulkmine block add minecraft:cyan_terracotta pickaxe");
-		context.waitTicks(5);
-		shot("command-typed");
-		context.getInput().pressKey(InputConstants.KEY_RETURN);
-		context.waitTicks(10);
-		shot("command-result");
-		context.getInput().pressKey(options -> options.keyChat);
-		context.waitTicks(5);
-		shot("command-result-chat");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-		context.waitTicks(5);
+		int frame = frames("dial", 0, 6);
+		context.getInput().holdKey(InputConstants.KEY_V);
+		try {
+			context.waitFor(minecraft -> BulkMineClient.currentScreen(minecraft) instanceof DialScreen, 100);
+			double[] centre = context.computeOnClient(minecraft -> new double[] {
+				minecraft.getWindow().getScreenWidth() / 2.0, minecraft.getWindow().getScreenHeight() / 2.0});
+			context.getInput().setCursorPos(centre[0], centre[1]);
+			frame = frames("dial", frame, 6);
+
+			double[] from = centre;
+			for (DialScreen.Item item : new DialScreen.Item[] {
+					DialScreen.Item.SIZE, DialScreen.Item.BELOW, DialScreen.Item.SAME_KIND}) {
+				double[] to = windowPoint(dial -> dial.itemCentre(item.ordinal()));
+				frame = glide(from, to, frame);
+				from = to;
+				frame = frames("dial", frame, 4);
+				if (item == DialScreen.Item.BELOW) {
+					shot("dial");
+				}
+			}
+			double[] add = windowPoint(dial -> dial.itemCentre(DialScreen.Item.ADD_BLOCK.ordinal()));
+			frame = glide(from, add, frame);
+			frame = frames("dial", frame, 3);
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			frame = frames("dial", frame, 6);
+
+			double[] shovel = windowPoint(dial -> dial.toolRowCentre(1));
+			frame = glide(add, shovel, frame);
+			frame = frames("dial", frame, 3);
+			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			frame = frames("dial", frame, 4);
+			shot("dial-add");
+			frame = frames("dial", frame, 4);
+		} finally {
+			context.getInput().releaseKey(InputConstants.KEY_V);
+		}
+		frame = frames("dial", frame, 12);
+
+		boolean listed = server.computeOnServer(s -> BlockWhitelist.rolesFor(Blocks.OAK_PLANKS.defaultBlockState())
+				.equals(EnumSet.of(Role.SHOVEL, Role.AXE)));
+		note("dial: planks set to the shovel and axe: " + listed);
+		check(listed, "the dial did not list the planks for the shovel and the axe");
+		server.runOnServer(s -> BulkMineCommand.setBlockTools(Blocks.OAK_PLANKS, EnumSet.noneOf(Role.class)));
+	}
+
+	/** Moves the mouse in four steps, a frame each, so the animation shows it travel. */
+	private int glide(final double[] from, final double[] to, final int first) {
+		int frame = first;
+		for (int step = 1; step <= 4; step++) {
+			double t = step / 4.0;
+			context.getInput().setCursorPos(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t);
+			frame = frames("dial", frame, 1);
+		}
+		return frame;
+	}
+
+	/** A point the open dial names in GUI pixels, in window pixels for the mouse. */
+	private double[] windowPoint(final java.util.function.Function<DialScreen, double[]> where) {
+		return context.computeOnClient(minecraft -> {
+			double[] gui = where.apply((DialScreen) BulkMineClient.currentScreen(minecraft));
+			var window = minecraft.getWindow();
+			return new double[] {
+				gui[0] * window.getScreenWidth() / window.getGuiScaledWidth(),
+				gui[1] * window.getScreenHeight() / window.getGuiScaledHeight()};
+		});
 	}
 
 	// ------------------------------------------------------------- pieces

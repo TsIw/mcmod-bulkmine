@@ -45,7 +45,7 @@ public final class DialIcons {
 	private static final Palette ON = new Palette(
 			0xFFD4F4FF, 0xFFAEE6F8, 0xFF8BD3EC, 0xFF1F6F8B, 0xFF5FB2CF, 0xFFFFB978);
 	private static final Palette OFF = new Palette(
-			0xFFD6D6D6, 0xFFBCBCBC, 0xFFA2A2A2, 0xFF5A5A5A, 0xFF888888, 0xFFC4C4C4);
+			0xFFD6D6D6, 0xFFBCBCBC, 0xFFA2A2A2, 0xFF5A5A5A, 0xFF888888, 0xFF7A7A7A);
 
 	private static final Map<Icon, List<Run>> ON_RUNS = new EnumMap<>(Icon.class);
 	private static final Map<Icon, List<Run>> OFF_RUNS = new EnumMap<>(Icon.class);

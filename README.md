@@ -469,10 +469,11 @@ java tools/ComposeShots.java
 |---|---|
 | `01-initial.png` / `02-toggle-on.png` | 初期状態（右下 Bulk OFF）、V キーを押した直後（メッセージと Bulk ON:3） |
 | `03-toggle-cycle.png` / `toggle.gif` | V キーでの OFF → ON:3 → ON:5 → OFF の切り替え |
-| `04-durability-warning.png` / `durability-warning.gif` | 耐久が残り2のつるはしで掘ったときの警告 |
-| `05-add-block.png` | `/bulkmine block add minecraft:cyan_terracotta pickaxe` の入力と結果 |
-| `06-stone.png` / `stone.gif`、`07-dirt.png` / `dirt.gif` | 崖に向かって 3×2×2 で掘る（左が前、右が後） |
-| `08-tree.png` / `tree.gif` | 根元を叩いて木を葉まで全部刈る（左が前、右が後）。刈り残しがあれば撮影が失敗する |
+| `04-dial.png` / `dial.gif` | V キー長押しのダイヤル（下掘りを指した状態）。GIF は開く → 項目を順に指す → ブロック追加でツールを選んで決定まで |
+| `05-dial-add-block.png` | ブロック追加をクリックしてツール一覧を開き、オークの板材にシャベルを追加したところ |
+| `06-durability-warning.png` / `durability-warning.gif` | 耐久が残り2のつるはしで掘ったときの警告 |
+| `07-stone.png` / `stone.gif`、`08-dirt.png` / `dirt.gif` | 崖に向かって 3×2×2 で掘る（左が前、右が後） |
+| `09-tree.png` / `tree.gif` | 根元を叩いて木を葉まで全部刈る（左が前、右が後）。刈り残しがあれば撮影が失敗する |
 
 ### 実際のサーバーでの確認
 
