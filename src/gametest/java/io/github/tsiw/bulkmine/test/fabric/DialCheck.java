@@ -201,7 +201,8 @@ final class DialCheck {
 		/*context.runOnClient(minecraft -> minecraft.getToastManager().clear());*/
 	}
 
-	private static void language(final ClientGameTestContext context, final String code) {
+	/** Switches the game's language and waits until the reload is off the screen. */
+	static void language(final ClientGameTestContext context, final String code) {
 		java.util.concurrent.CompletableFuture<Void> reload = context.computeOnClient(minecraft -> {
 			minecraft.options.languageCode = code;
 			minecraft.getLanguageManager().setSelected(code);

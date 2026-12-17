@@ -90,6 +90,8 @@ public class ScreenshotTour implements FabricClientGameTest {
 			ConfigManager.get().client.sneakOnly = false;
 		});
 		context.getInput().resizeWindow(Integer.parseInt(size[0]), Integer.parseInt(size[1]));
+		// In English for the page, whatever language the last game in this run folder left.
+		DialCheck.language(context, "en_us");
 
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			server = world.getServer();
