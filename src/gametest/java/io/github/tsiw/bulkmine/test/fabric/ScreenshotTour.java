@@ -29,7 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Takes the pictures for the mod's page, not a test: started only with
@@ -45,6 +44,8 @@ import org.lwjgl.glfw.GLFW;
 public class ScreenshotTour implements FabricClientGameTest {
 	/** Ticks between the frames of an animation: ten frames a second. */
 	private static final int FRAME_TICKS = 2;
+	/** The left mouse button, by number: GLFW is not on 26.3's compile path. */
+	private static final int LEFT = 0;
 
 	private ClientGameTestContext context;
 	private TestServerContext server;
@@ -235,13 +236,13 @@ public class ScreenshotTour implements FabricClientGameTest {
 			double[] add = windowPoint(dial -> dial.itemCentre(DialScreen.Item.ADD_BLOCK.ordinal()));
 			frame = glide(from, add, frame);
 			frame = frames("dial", frame, 3);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(LEFT);
 			frame = frames("dial", frame, 6);
 
 			double[] shovel = windowPoint(dial -> dial.toolRowCentre(1));
 			frame = glide(add, shovel, frame);
 			frame = frames("dial", frame, 3);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(LEFT);
 			frame = frames("dial", frame, 4);
 			shot("dial-add");
 			frame = frames("dial", frame, 4);
@@ -301,13 +302,13 @@ public class ScreenshotTour implements FabricClientGameTest {
 	private int mine(final String name, final int first, final BlockPos target) {
 		context.getInput().lookAt(target);
 		int frame = first;
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(LEFT);
 		try {
 			for (int i = 0; i < 60 && !isAir(target); i++) {
 				frame = frames(name, frame, 1);
 			}
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(LEFT);
 		}
 		check(isAir(target), name + ": the block at " + target.toShortString() + " never broke");
 		return frame;
