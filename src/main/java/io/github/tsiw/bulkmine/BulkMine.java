@@ -60,11 +60,13 @@ public final class BulkMine {
 	/** Tell a joining client where it stands, so the HUD is right immediately. */
 	public static void onPlayerJoin(final ServerPlayer player) {
 		PlayerSettings.sync(player);
+		VersionCheck.onJoin(player);
 	}
 
 	public static void onPlayerLeave(final ServerPlayer player) {
 		BreakHandler.forget(player);
 		PlayerSettings.forget(player);
+		VersionCheck.forget(player);
 	}
 
 	public static void onToggleRequest(final ServerPlayer player) {

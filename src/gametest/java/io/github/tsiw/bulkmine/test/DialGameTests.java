@@ -5,6 +5,7 @@ import static io.github.tsiw.bulkmine.test.BulkMineGameTests.mine;
 import static io.github.tsiw.bulkmine.test.BulkMineGameTests.preparePlayer;
 
 import io.github.tsiw.bulkmine.Role;
+import io.github.tsiw.bulkmine.VersionCheck;
 import io.github.tsiw.bulkmine.command.BulkMineCommand;
 import io.github.tsiw.bulkmine.config.BulkMineConfig;
 import io.github.tsiw.bulkmine.dial.DialRequests;
@@ -148,6 +149,37 @@ public class DialGameTests {
 		for (int mask = 0; mask < 1 << Role.values().length; mask++) {
 			helper.assertTrue(Role.mask(Role.fromMask(mask)) == mask, "mask " + mask + " did not survive");
 		}
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void versionsCompareInOrder(final TestContext helper) {
+		helper.assertTrue(VersionCheck.encode("1.5.1") == 1_005_001, "1.5.1 encoded as " + VersionCheck.encode("1.5.1"));
+		helper.assertTrue(VersionCheck.encode("1.4.10") < VersionCheck.encode("1.5.0"), "1.4.10 not below 1.5.0");
+		helper.assertTrue(VersionCheck.encode("1.5.0") < VersionCheck.encode("1.5.1"), "1.5.0 not below 1.5.1");
+		helper.assertTrue(VersionCheck.encode("1.10.0") > VersionCheck.encode("1.9.9"), "1.10.0 not above 1.9.9");
+		helper.assertTrue(VersionCheck.encode("2.0") == VersionCheck.encode("2.0.0"), "2.0 and 2.0.0 differ");
+		helper.assertTrue("1.5.1".equals(VersionCheck.decode(VersionCheck.encode("1.5.1"))), "1.5.1 did not round trip");
+		// The server's own version, without the loader part.
+		helper.assertTrue(VersionCheck.modVersion().matches("\\d+\\.\\d+\\.\\d+"), "mod version " + VersionCheck.modVersion());
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void updateMessageNamesTheServerVersion(final TestContext helper) {
+		String ja = VersionCheck.message("ja_jp", "1.5.1", null);
+		helper.assertTrue("このサーバーは BulkMine v1.5.1 を使用しています。アップデートしてください。".equals(ja), ja);
+		String en = VersionCheck.message("en_us", "1.5.1", "1.5.0");
+		helper.assertTrue("This server uses BulkMine v1.5.1. Please update. (yours: v1.5.0)".equals(en), en);
+		helper.succeed();
+	}
+
+	@BulkTest
+	public void helloChangesNothing(final TestContext helper) {
+		ServerPlayer player = preparePlayer(helper, Items.DIAMOND_PICKAXE);
+		boolean below = PlayerSettings.cubeBelow(player);
+		DialRequests.handle(player, new DialRequest(DialRequest.ACTION_HELLO, VersionCheck.encode("1.0.0"), ""));
+		helper.assertTrue(PlayerSettings.cubeBelow(player) == below, "a hello changed a setting");
 		helper.succeed();
 	}
 

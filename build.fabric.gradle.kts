@@ -161,7 +161,7 @@ tasks.processResources {
 		"fabric_loader" to prop("deps.fabric-loader"),
 	)
 	inputs.properties(expansions)
-	filesMatching("fabric.mod.json") {
+	filesMatching(listOf("fabric.mod.json", "bulkmine-version.txt")) {
 		expand(expansions)
 	}
 	// The other loaders' metadata.

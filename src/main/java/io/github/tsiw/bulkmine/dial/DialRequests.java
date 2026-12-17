@@ -26,6 +26,9 @@ public final class DialRequests {
 	public static final Role[] TOOL_ORDER = {Role.PICKAXE, Role.SHOVEL, Role.AXE, Role.HOE, Role.SHEARS};
 
 	public static void handle(final ServerPlayer player, final DialRequest request) {
+		if (io.github.tsiw.bulkmine.VersionCheck.onDialRequest(player, request)) {
+			return;
+		}
 		switch (request.action()) {
 			case DialRequest.ACTION_BELOW -> {
 				boolean below = request.value() != 0;

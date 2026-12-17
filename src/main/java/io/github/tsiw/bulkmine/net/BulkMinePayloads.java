@@ -121,6 +121,12 @@ public final class BulkMinePayloads {
 		public static final int ACTION_SAME_KIND = 2;
 		public static final int ACTION_BLOCK_TOOLS = 3;
 		public static final int ACTION_SNEAK_ONLY = 4;
+		/**
+		 * The client's version, as {@link io.github.tsiw.bulkmine.VersionCheck#encode}
+		 * gives it, in {@code value}: the first request a client sends, from 1.5.1.
+		 * An older server just answers it, as it does any action it does not know.
+		 */
+		public static final int ACTION_HELLO = 5;
 
 		//? if >=1.20.5 {
 		public static final CustomPacketPayload.Type<DialRequest> TYPE = new CustomPacketPayload.Type<>(DIAL_REQUEST_ID);

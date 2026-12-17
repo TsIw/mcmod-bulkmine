@@ -114,7 +114,7 @@ tasks.processResources {
 		"refmap" to "\"refmap\": \"bulkmine.refmap.json\",",
 	)
 	inputs.properties(expansions)
-	filesMatching(listOf("META-INF/mods.toml", "bulkmine.mixins.json")) {
+	filesMatching(listOf("META-INF/mods.toml", "bulkmine.mixins.json", "bulkmine-version.txt")) {
 		expand(expansions)
 	}
 	exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")

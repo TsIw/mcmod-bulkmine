@@ -43,7 +43,8 @@ if $client; then
 		esac
 	done
 	log="build/testall/client.log"
-	timeout 10800 ./gradlew "${tasks[@]}" -PclientTest --parallel --max-workers="${CLIENTS:-6}" --continue \
+	# Muted for the run: tools/quietclient.sh.
+	tools/quietclient.sh "${nodes[@]}" -- timeout 10800 ./gradlew "${tasks[@]}" -PclientTest --parallel --max-workers="${CLIENTS:-6}" --continue \
 		--console=plain > "$log" 2>&1
 	code=$?
 	for node in "${nodes[@]}"; do

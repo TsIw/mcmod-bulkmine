@@ -38,6 +38,8 @@ Fabric では **Fabric API**（遊ぶ Minecraft バージョン用のもの）�
 
 **マルチプレイではサーバー側にも必須です。** 破壊処理と設定はすべてサーバーが持っているため、クライアントにだけ入れた状態でサーバーに接続すると、HUDが「非対応」と表示され機能は動きません。サーバーとクライアントには、同じローダー用の BulkMine を入れてください。シングルプレイでは意識する必要はありません。
 
+クライアントの BulkMine がサーバーより古いと、接続時にチャットで「このサーバーは BulkMine v1.5.1 を使用しています。アップデートしてください。」のように知らせます（英語のクライアントには英語で。1.20 / 1.20.1 のサーバーはクライアントの言語が分からないため両方）。1.5.1 以降のクライアントは接続時に自分のバージョンをサーバーへ伝え、それより前のクライアントは持っている機能から古いと判断します。古いクライアントのままでもダイヤル以外は使えます。
+
 ## 1.3 からの更新
 
 jar を差し替えるだけです。
@@ -459,9 +461,11 @@ gradlew :26.2-fabric:runSurvey [-PsurveySeeds=100] [-PsurveyForests=25]
 `ScreenshotTour`（Fabric 26.2 のクライアントテスト API）が、実際のクライアントで場面を組み立てて撮影します。ゲームはテストが待つ間だけ進むので、2 tick ごとの撮影がそのまま 10 fps の動画になります。採掘はすべて、攻撃ボタンを押し続ける本物の操作です。
 
 ```
-gradlew :26.2-fabric:runClientGametest -PclientShots
+tools/quietclient.sh 26.2-fabric -- ./gradlew :26.2-fabric:runClientGametest -PclientShots
 java tools/ComposeShots.java
 ```
+
+`tools/quietclient.sh` は、そのビルドのゲームを音量ゼロで動かし、終わったら設定を元に戻します（`tools/testall.sh --client` も同じ方法で音を消しています）。テスト用のクライアントは `gradlew runClient` と同じ `run` フォルダを使うので、ゲームのコードで音量を変えるのではなく、実行中だけ `options.txt` を書き換えています。
 
 1つ目が `versions/26.2-fabric/build/bulkmine-shots/` に静止画とコマ（`frames/`）を撮り、2つ目がそれを `curseforge/screenshots/` の画像と GIF にまとめます。撮影は英語表示で行います。解像度は既定で 1920×1080、`-PshotSize=1280x720` で変えられます。
 

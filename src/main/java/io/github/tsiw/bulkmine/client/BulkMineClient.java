@@ -75,6 +75,9 @@ public final class BulkMineClient {
 	 */
 	public static void onClientTick(final Minecraft minecraft) {
 		if (minecraft.player != null && !toldSneakOnly && ClientState.dialSupported()) {
+			// Our version first, so the server can say when it runs a newer one.
+			ClientPlatform.get().sendDial(new BulkMinePayloads.DialRequest(BulkMinePayloads.DialRequest.ACTION_HELLO,
+					io.github.tsiw.bulkmine.VersionCheck.encode(io.github.tsiw.bulkmine.VersionCheck.modVersion()), ""));
 			ClientPlatform.get().sendDial(new BulkMinePayloads.DialRequest(
 					BulkMinePayloads.DialRequest.ACTION_SNEAK_ONLY,
 					ConfigManager.get().client.sneakOnly ? 1 : 0, ""));
