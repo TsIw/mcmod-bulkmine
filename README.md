@@ -463,17 +463,32 @@ gradlew :26.2-fabric:runClientGametest -PclientShots
 java tools/ComposeShots.java
 ```
 
-1つ目が `versions/26.2-fabric/build/bulkmine-shots/` に静止画とコマ（`frames/`）を撮り、2つ目がそれを `curseforge/screenshots/` の画像と GIF にまとめます（Java の標準機能だけで、切り出し・並べ・GIF の書き出しを行います）。解像度は既定で 1920×1080、`-PshotSize=1280x720` で変えられます。GIF はその半分の大きさです。
+1つ目が `versions/26.2-fabric/build/bulkmine-shots/` に静止画とコマ（`frames/`）を撮り、2つ目がそれを `curseforge/screenshots/` の画像と GIF にまとめます。撮影は英語表示で行います。解像度は既定で 1920×1080、`-PshotSize=1280x720` で変えられます。
 
-| ファイル | 内容 |
-|---|---|
-| `01-initial.png` / `02-toggle-on.png` | 初期状態（右下 Bulk OFF）、V キーを押した直後（メッセージと Bulk ON:3） |
-| `03-toggle-cycle.png` / `toggle.gif` | V キーでの OFF → ON:3 → ON:5 → OFF の切り替え |
-| `04-dial.png` / `dial.gif` | V キー長押しのダイヤル（下掘りを指した状態）。GIF は開く → 項目を順に指す → ブロック追加でツールを選んで決定まで |
-| `05-dial-add-block.png` | ブロック追加をクリックしてツール一覧を開き、オークの板材にシャベルを追加したところ |
-| `06-durability-warning.png` / `durability-warning.gif` | 耐久が残り2のつるはしで掘ったときの警告 |
-| `07-stone.png` / `stone.gif`、`08-dirt.png` / `dirt.gif` | 崖に向かって 3×2×2 で掘る（左が前、右が後） |
-| `09-tree.png` / `tree.gif` | 根元を叩いて木を葉まで全部刈る（左が前、右が後）。刈り残しがあれば撮影が失敗する |
+作るのは説明文で使う画像だけです。CurseForge は 1 枚 2 MB までなので、GIF は次のように作ります（ffmpeg が必要です）。
+
+- 動きの少ないコマが続く区間は 0.8 秒までに詰め、同じコマの繰り返しは 1 コマの表示時間を延ばしてまとめる。
+- 幅 1280 から書き出し、2 MB を超えたら 960・800・640 と縮める。
+
+| ファイル | 内容 | 説明文での位置 |
+|---|---|---|
+| `dial.png` | ダイヤル（下掘りを指した状態） | 冒頭 |
+| `toggle-cycle.png` | V キーでの OFF → ON:3 → ON:5 → OFF の切り替え（右下の表示） | 特徴の箇条書きの後 |
+| `dial.gif` | 開く → 項目を順に指す → ブロック追加でツールを選んで決定まで | 設定ダイヤル |
+| `dial-add-block.png` | ブロック追加のツール一覧。オークの板材にシャベルを追加したところ | ブロック追加の説明の後 |
+| `stone.gif` | 崖に向かって 3×2×2 で掘る | 立方範囲の採掘 |
+| `tree.gif` | 根元を叩いて木を葉まで全部刈る。刈り残しがあれば撮影が失敗する | 木の一括伐採 |
+| `durability-warning.gif` | 耐久が残り2のつるはしで掘ったときの警告 | ツールを守る |
+
+### CurseForge の説明文
+
+`curseforge/description.md` は画像を `screenshots/…` の相対パスで参照しているので、VS Code などのプレビューで画像付きのまま確認できます。CurseForge へは次の手順で載せます。
+
+1. `curseforge/screenshots/` の画像を CurseForge のギャラリーにアップロードする。
+2. アップロードした画像のアドレス（`https://media.forgecdn.net/attachments/…`）を、`curseforge/image-urls.txt` のファイル名の横に書く。
+3. `python tools/curseforge_description.py` を実行する。画像のリンクをギャラリーのアドレスに差し替えた `build/curseforge/description.md` ができるので、それを説明文（Markdown）に貼る。
+
+アドレスが未記入の画像や 2 MB を超える画像があると、何も書かずに止まります。画像を作り直したときは、ギャラリーの画像も差し替えて、アドレスを書き直してください。
 
 ### 実際のサーバーでの確認
 

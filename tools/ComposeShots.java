@@ -13,18 +13,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
-import javax.imageio.ImageTypeSpecifier;
-import javax.imageio.ImageWriteParam;
-import javax.imageio.ImageWriter;
-import javax.imageio.metadata.IIOMetadata;
-import javax.imageio.metadata.IIOMetadataNode;
-import javax.imageio.stream.ImageOutputStream;
 
 /**
  * Turns the pictures ScreenshotTour took into the mod page's images and
- * animations. Standard library only, run straight from source:
+ * animations. Standard library only, run straight from source; the
+ * animations also need ffmpeg on the PATH:
  *
  * <pre>
  *   java tools/ComposeShots.java [shots-dir] [out-dir]
@@ -42,21 +36,14 @@ public final class ComposeShots {
 		out = Path.of(args.length > 1 ? args[1] : "curseforge/screenshots");
 		Files.createDirectories(out);
 
-		copy("hud-off", "01-initial");
-		copy("hud-on-3", "02-toggle-on");
-		toggleCycle("03-toggle-cycle");
-		copy("dial", "04-dial");
-		copy("dial-add", "05-dial-add-block");
-		copy("durability-warning", "06-durability-warning");
-		beforeAfter("stone", "07-stone");
-		beforeAfter("dirt", "08-dirt");
-		beforeAfter("tree", "09-tree");
-
-		gif("toggle", "toggle");
+		// Only what the description shows: each one goes up to the project's
+		// gallery and is linked from there (see curseforge/image-urls.txt).
+		toggleCycle("toggle-cycle");
+		copy("dial", "dial");
+		copy("dial-add", "dial-add-block");
 		gif("dial", "dial");
 		gif("durability", "durability-warning");
 		gif("stone", "stone");
-		gif("dirt", "dirt");
 		gif("tree", "tree");
 	}
 
@@ -64,27 +51,6 @@ public final class ComposeShots {
 
 	private static void copy(final String shot, final String name) throws IOException {
 		write(read(shot), name);
-	}
-
-	/**
-	 * The middle half of the before and after pictures side by side, at full
-	 * size: the swing happens at the crosshair, so the middle is what counts.
-	 */
-	private static void beforeAfter(final String scene, final String name) throws IOException {
-		BufferedImage before = read(scene + "-before");
-		BufferedImage after = read(scene + "-after");
-		int w = before.getWidth();
-		int h = before.getHeight();
-		int half = w / 2;
-		BufferedImage image = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = graphics(image);
-		g.drawImage(before.getSubimage(w / 4, 0, half, h), 0, 0, null);
-		g.drawImage(after.getSubimage(w / 4, 0, half, h), half, 0, null);
-		g.setColor(Color.WHITE);
-		g.setStroke(new BasicStroke(Math.max(2, w / 480f)));
-		g.drawLine(half, 0, half, h);
-		g.dispose();
-		write(image, name);
 	}
 
 	/** The corner line off, on at 3 and on at 5, with the key press between each. */
@@ -122,7 +88,22 @@ public final class ComposeShots {
 
 	// ---------------------------------------------------------- animations
 
-	/** Every frame of a scene, at half size, ten a second, the last one held. */
+	/** CurseForge takes no image over 2 MB; a little under it, to be safe. */
+	private static final long GIF_LIMIT = 1_950_000;
+	/** Tried in turn until the animation fits under the limit. */
+	private static final int[] GIF_WIDTHS = {1280, 960, 800, 640};
+	/** Below this mean change per pixel a frame counts as standing still. */
+	private static final double STILL = 1.0;
+	/** The most stillness kept in a row, in tenths of a second. */
+	private static final int MAX_STILL = 8;
+	/** How long the last frame is held before the loop starts again. */
+	private static final int HOLD_LAST = 15;
+
+	/**
+	 * A scene's frames as an animation, through ffmpeg: long stretches where
+	 * nothing moves are cut short and repeated frames are shown once for
+	 * longer, then the width comes down until the file is small enough.
+	 */
 	private static void gif(final String scene, final String name) throws IOException {
 		List<Path> files;
 		try (Stream<Path> list = Files.list(shots.resolve("frames"))) {
@@ -131,55 +112,95 @@ public final class ComposeShots {
 		if (files.isEmpty()) {
 			throw new IOException("no frames for " + scene);
 		}
-		ImageWriter writer = ImageIO.getImageWritersByFormatName("gif").next();
+
+		// Which frames to keep, and for how many tenths of a second each.
+		List<Path> kept = new ArrayList<>();
+		List<Integer> tenths = new ArrayList<>();
+		BufferedImage previous = null;
+		int still = 0;
+		for (Path file : files) {
+			BufferedImage frame = ImageIO.read(file.toFile());
+			double change = previous == null ? Double.MAX_VALUE : change(previous, frame);
+			previous = frame;
+			if (change < STILL) {
+				if (++still > MAX_STILL) {
+					continue;
+				}
+				if (change < 0.01) {
+					// The same picture again: show the last one longer.
+					tenths.set(tenths.size() - 1, tenths.get(tenths.size() - 1) + 1);
+					continue;
+				}
+			} else {
+				still = 0;
+			}
+			kept.add(file);
+			tenths.add(1);
+		}
+		tenths.set(tenths.size() - 1, tenths.get(tenths.size() - 1) + HOLD_LAST);
+
+		// ffmpeg's concat list: each frame with its time, the last one twice
+		// as the format wants for its time to count.
+		Path list = Files.createTempFile("bulkmine-" + scene, ".txt");
+		StringBuilder text = new StringBuilder("ffconcat version 1.0\n");
+		for (int i = 0; i < kept.size(); i++) {
+			text.append("file '").append(kept.get(i).toAbsolutePath().toString().replace('\\', '/')).append("'\n");
+			text.append("duration ").append(tenths.get(i) / 10.0).append('\n');
+		}
+		text.append("file '").append(kept.get(kept.size() - 1).toAbsolutePath().toString().replace('\\', '/')).append("'\n");
+		Files.writeString(list, text);
+
 		Path target = out.resolve(name + ".gif");
-		Files.deleteIfExists(target);
-		try (ImageOutputStream stream = ImageIO.createImageOutputStream(target.toFile())) {
-			writer.setOutput(stream);
-			writer.prepareWriteSequence(null);
-			for (int i = 0; i < files.size(); i++) {
-				BufferedImage frame = half(ImageIO.read(files.get(i).toFile()));
-				int delay = i == files.size() - 1 ? 150 : 10;
-				writer.writeToSequence(new IIOImage(frame, null, gifMetadata(writer, frame, delay, i == 0)), null);
+		try {
+			for (int width : GIF_WIDTHS) {
+				ffmpeg(list, target, width);
+				long size = Files.size(target);
+				System.out.println("[compose] " + target + " (" + files.size() + " frames -> " + kept.size()
+						+ ", " + width + " wide, " + size / 1024 + " KB)");
+				if (size <= GIF_LIMIT) {
+					return;
+				}
 			}
-			writer.endWriteSequence();
+			throw new IOException(target + " is still over " + GIF_LIMIT / 1000 + " KB at the smallest width");
+		} finally {
+			Files.deleteIfExists(list);
 		}
-		System.out.println("[compose] " + target + " (" + files.size() + " frames, "
-				+ Files.size(target) / 1024 + " KB)");
 	}
 
-	private static IIOMetadata gifMetadata(final ImageWriter writer, final BufferedImage frame,
-			final int delayHundredths, final boolean first) throws IOException {
-		ImageWriteParam param = writer.getDefaultWriteParam();
-		IIOMetadata metadata = writer.getDefaultImageMetadata(ImageTypeSpecifier.createFromRenderedImage(frame), param);
-		String format = metadata.getNativeMetadataFormatName();
-		IIOMetadataNode root = (IIOMetadataNode) metadata.getAsTree(format);
-		IIOMetadataNode control = child(root, "GraphicControlExtension");
-		control.setAttribute("disposalMethod", "none");
-		control.setAttribute("userInputFlag", "FALSE");
-		control.setAttribute("transparentColorFlag", "FALSE");
-		control.setAttribute("delayTime", Integer.toString(delayHundredths));
-		control.setAttribute("transparentColorIndex", "0");
-		if (first) {
-			// Loops forever.
-			IIOMetadataNode app = child(child(root, "ApplicationExtensions"), "ApplicationExtension");
-			app.setAttribute("applicationID", "NETSCAPE");
-			app.setAttribute("authenticationCode", "2.0");
-			app.setUserObject(new byte[] {1, 0, 0});
+	private static void ffmpeg(final Path list, final Path target, final int width) throws IOException {
+		String filter = "scale=" + width + ":-2:flags=lanczos,split[a][b];"
+				+ "[a]palettegen=max_colors=256:stats_mode=diff[p];"
+				+ "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle";
+		ProcessBuilder builder = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+				"-i", list.toString(), "-filter_complex", filter, "-fps_mode", "vfr", "-loop", "0", target.toString());
+		builder.inheritIO();
+		try {
+			int exit = builder.start().waitFor();
+			if (exit != 0) {
+				throw new IOException("ffmpeg failed (" + exit + ") for " + target);
+			}
+		} catch (IOException e) {
+			throw new IOException("ffmpeg is needed for the animations: " + e.getMessage(), e);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new IOException(e);
 		}
-		metadata.setFromTree(format, root);
-		return metadata;
 	}
 
-	private static IIOMetadataNode child(final IIOMetadataNode parent, final String name) {
-		for (int i = 0; i < parent.getLength(); i++) {
-			if (parent.item(i).getNodeName().equals(name)) {
-				return (IIOMetadataNode) parent.item(i);
+	/** The mean change per pixel and channel between two frames, on every fourth pixel. */
+	private static double change(final BufferedImage a, final BufferedImage b) {
+		long sum = 0;
+		int count = 0;
+		for (int y = 0; y < a.getHeight(); y += 4) {
+			for (int x = 0; x < a.getWidth(); x += 4) {
+				int p = a.getRGB(x, y);
+				int q = b.getRGB(x, y);
+				sum += Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255))
+						+ Math.abs((p & 255) - (q & 255));
+				count++;
 			}
 		}
-		IIOMetadataNode node = new IIOMetadataNode(name);
-		parent.appendChild(node);
-		return node;
+		return sum / (double) count;
 	}
 
 	// -------------------------------------------------------------- helpers
@@ -192,15 +213,6 @@ public final class ComposeShots {
 		int w = image.getWidth() * 17 / 200;
 		int h = image.getHeight() / 20;
 		return image.getSubimage(image.getWidth() - w, image.getHeight() - h, w, h);
-	}
-
-	private static BufferedImage half(final BufferedImage image) {
-		BufferedImage small = new BufferedImage(image.getWidth() / 2, image.getHeight() / 2, BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = graphics(small);
-		g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-		g.drawImage(image, 0, 0, small.getWidth(), small.getHeight(), null);
-		g.dispose();
-		return small;
 	}
 
 	private static void arrow(final Graphics2D g, final int x1, final int y, final int x2, final int head, final String text) {

@@ -4,11 +4,15 @@
 
 A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 
+![The settings dial](screenshots/dial.png)
+
 - **Tap `V`** to cycle ON (3) → ON (5) → OFF. **Hold `V`** for a dial with every setting.
 - **Always know the state**: a readout in the corner always shows "Bulk ON:3" or "Bulk OFF", so you never keep digging with it on by mistake.
 - **Tools don't suddenly break**: while bulk mining, durability stops at 1 and you get a warning and a sound.
 - **Only what you meant**: blocks that would not drop anything (diamond ore with a stone pickaxe, for example) are left in place. Neighbouring trees of another kind and leaves you placed as decoration are never caught up.
 - **No new items or recipes**: it only extends how your existing tools behave.
+
+![Tap V: OFF, ON:3, ON:5](screenshots/toggle-cycle.png)
 
 ---
 
@@ -17,6 +21,8 @@ A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 Hold `V` and the dial opens. Point at a setting and let go of `V` to apply it. Right-click or Esc closes it.
 
 Click an item instead and it changes right away while the dial stays open, so you can change several settings in one go.
+
+![Using the dial](screenshots/dial.gif)
 
 | Item | What it does |
 |---|---|
@@ -29,6 +35,8 @@ Click an item instead and it changes right away while the dial stays open, so yo
 
 **Add block** works on the block in your hand. Let go over it and the block is set up for the tools the game counts as right for it. Click it instead and a list of five tools (pickaxe, shovel, axe, hoe, shears) opens beside the dial: each click applies at once. Untick them all to take the block off. Blocks from other mods are added the same way.
 
+![Choosing tools for the block in hand](screenshots/dial-add-block.png)
+
 ---
 
 ### ✨ What it breaks
@@ -36,6 +44,8 @@ Click an item instead and it changes right away while the dial stays open, so yo
 #### ⛏️ Cube mining
 
 Mines a cube centred on the block you hit (3×3×2 by default, leaving out the layers below that block). Stone, ores and the like with a pickaxe; dirt, sand and gravel with a shovel; moss and sculk with a hoe.
+
+![Cube mining](screenshots/stone.gif)
 
 #### 🪓 Tree felling
 
@@ -45,6 +55,8 @@ Hit a log with an axe to fell that tree's logs and leaves together.
 - Trees are told apart by kind: cutting an oak leaves the birch next to it intact.
 - Giant spruce and giant jungle trees around 30 blocks tall come down from the base.
 
+![Tree felling](screenshots/tree.gif)
+
 #### 🍃 Leaf clearing
 
 Hit leaves with a hoe or shears to clear the connected leaves of the same tree.
@@ -52,6 +64,12 @@ Hit leaves with a hoe or shears to clear the connected leaves of the same tree.
 #### 🌿 Mangrove roots
 
 Hit a root with an axe: if it connects to the trunk, the whole tree comes down; otherwise just the roots are cleared.
+
+#### 🛡️ Tools are kept safe
+
+While bulk mining, durability stops at 1 and you get a warning and a sound.
+
+![The durability warning](screenshots/durability-warning.gif)
 
 ---
 
@@ -79,11 +97,15 @@ Everything above is done from the dial. For finer settings there are also a conf
 
 石や土をまとめて掘り、木を丸ごと伐採する一括破壊Modです。
 
+![設定ダイヤル](screenshots/dial.png)
+
 - **`V` を短く押す**と ON(3) → ON(5) → OFF と切り替わります。**`V` を長押し**すると全設定のダイヤルが開きます。
 - **状態が常に見える**：画面の隅に「一括ON:3」「一括OFF」が常に表示されるので、うっかりONのまま掘ることがありません。
 - **ツールがいきなり壊れない**：一括破壊中は耐久が残り1で止まり、警告と効果音で知らせます。
 - **余計なものを壊さない**：ドロップが出ないブロック（石のつるはしでダイヤ鉱石など）は掘らずに残します。隣の別の木や、プレイヤーが設置した葉の飾りも巻き込みません。
 - **追加アイテム・レシピなし**：既存のツールの挙動を拡張するだけです。
+
+![V の短押しで OFF・ON:3・ON:5](screenshots/toggle-cycle.png)
 
 ---
 
@@ -92,6 +114,8 @@ Everything above is done from the dial. For finer settings there are also a conf
 `V` を長押しするとダイヤルが開きます。項目を指して `V` を離すと決定です。右クリックか Esc で閉じます。
 
 項目をクリックすると、ダイヤルを開いたままその場で反映されます。複数の設定を続けて変えられます。
+
+![ダイヤルの操作](screenshots/dial.gif)
 
 | 項目 | 内容 |
 |---|---|
@@ -104,6 +128,8 @@ Everything above is done from the dial. For finer settings there are also a conf
 
 **ブロック追加**は手に持ったブロックが対象です。指して離すだけで、ゲーム上の適正ツールで登録します。クリックするとダイヤルの横にツール5種（ツルハシ・シャベル・斧・クワ・ハサミ）の一覧が開くので、クリックするたびにその場で反映されます。全て外すと登録解除です。他Modのブロックも同じ操作で追加できます。
 
+![手に持ったブロックのツールを選ぶ](screenshots/dial-add-block.png)
+
 ---
 
 ### ✨ 壊せるもの
@@ -111,6 +137,8 @@ Everything above is done from the dial. For finer settings there are also a conf
 #### ⛏️ 立方範囲の採掘
 
 叩いたブロックを中心に、立方範囲（既定 3×3×2、叩いた位置より下の層を除く）をまとめて掘ります。石や鉱石などはつるはし、土・砂・砂利はシャベル、苔やスカルクはクワで掘れます。
+
+![立方範囲の採掘](screenshots/stone.gif)
 
 #### 🪓 木の一括伐採
 
@@ -120,6 +148,8 @@ Everything above is done from the dial. For finer settings there are also a conf
 - 木は種類ごとに区別されます。オークを切っても隣のシラカバは削れません。
 - 高さ30前後の巨大トウヒや巨大ジャングルも根元から倒れます。
 
+![木の一括伐採](screenshots/tree.gif)
+
 #### 🍃 葉の一括刈り
 
 クワやハサミで葉を叩くと、つながった同じ木の葉をまとめて刈ります。
@@ -127,6 +157,12 @@ Everything above is done from the dial. For finer settings there are also a conf
 #### 🌿 マングローブの根
 
 斧で根を叩くと、幹までつながっていれば木全体を、つながっていなければ根だけを刈ります。
+
+#### 🛡️ ツールを守る
+
+一括破壊中は耐久が残り1で止まり、警告と効果音で知らせます。
+
+![耐久の警告](screenshots/durability-warning.gif)
 
 ---
 
