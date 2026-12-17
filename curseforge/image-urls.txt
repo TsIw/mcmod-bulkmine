@@ -3,10 +3,18 @@
 # (right-click the picture, copy image address). One per line:
 #   <file in curseforge/screenshots/>  <https://media.forgecdn.net/...>
 # Then run: python tools/curseforge_description.py
-dial.png            https://media.forgecdn.net/attachments/2423/835/04-dial-png.png
-dial-add-block.png  https://media.forgecdn.net/attachments/2423/823/05-dial-add-block-png.png
-toggle-cycle.png
-dial.gif
-stone.gif
-tree.gif
-durability-warning.gif
+dial.png                https://media.forgecdn.net/attachments/2424/0/dial-png.png
+dial-add-block.png      https://media.forgecdn.net/attachments/2424/1/dial-add-block-png.png
+toggle-cycle.png        https://media.forgecdn.net/attachments/2424/2/toggle-cycle-png.png
+dial.gif                https://media.forgecdn.net/attachments/2424/3/dial-gif.gif
+durability-warning.gif  https://media.forgecdn.net/attachments/2424/4/durability-warning-gif.gif
+stone.gif               https://media.forgecdn.net/attachments/2424/5/stone-gif.gif
+tree.gif                https://media.forgecdn.net/attachments/2424/6/tree-gif.gif
+
+
+
+
+
+
+
+
