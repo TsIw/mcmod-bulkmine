@@ -14,7 +14,9 @@ A bulk-breaking mod that digs stone and dirt in bulk and fells whole trees.
 
 ### 🎛️ Settings dial
 
-Hold `V` and the dial opens. Point at a setting and let go of `V` to apply it. Right-click or Esc closes it with nothing changed.
+Hold `V` and the dial opens. Point at a setting and let go of `V` to apply it. Right-click or Esc closes it.
+
+Click an item instead and it changes right away while the dial stays open, so you can change several settings in one go.
 
 | Item | What it does |
 |---|---|
@@ -25,9 +27,7 @@ Hold `V` and the dial opens. Point at a setting and let go of `V` to apply it. R
 | **Status line** | Shows or hides the readout in the corner |
 | **Add block** | Sets which tools bulk break the block in your hand (operators) |
 
-**Add block** works on the block in your hand. Let go over it and the block is set up for the tools the game counts as right for it. Click it instead and a list of five tools (pickaxe, shovel, axe, hoe, shears) opens beside the dial: tick the ones you want and let go of `V`. Untick them all to take the block off. Blocks from other mods are added the same way.
-
-While holding `V`, clicking an item keeps it chosen while you move the mouse.
+**Add block** works on the block in your hand. Let go over it and the block is set up for the tools the game counts as right for it. Click it instead and a list of five tools (pickaxe, shovel, axe, hoe, shears) opens beside the dial: each click applies at once. Untick them all to take the block off. Blocks from other mods are added the same way.
 
 ---
 
@@ -89,7 +89,9 @@ Everything above is done from the dial. For finer settings there are also a conf
 
 ### 🎛️ 設定ダイヤル
 
-`V` を長押しするとダイヤルが開きます。項目を指して `V` を離すと決定です。右クリックか Esc で何も変えずに閉じます。
+`V` を長押しするとダイヤルが開きます。項目を指して `V` を離すと決定です。右クリックか Esc で閉じます。
+
+項目をクリックすると、ダイヤルを開いたままその場で反映されます。複数の設定を続けて変えられます。
 
 | 項目 | 内容 |
 |---|---|
@@ -100,9 +102,7 @@ Everything above is done from the dial. For finer settings there are also a conf
 | **画面表示** | 画面の隅の表示を出す・隠す |
 | **ブロック追加** | 手に持ったブロックを、どのツールで一括破壊するか登録する（管理者） |
 
-**ブロック追加**は手に持ったブロックが対象です。指して離すだけで、ゲーム上の適正ツールで登録します。クリックするとダイヤルの横にツール5種（ツルハシ・シャベル・斧・クワ・ハサミ）の一覧が開くので、使いたいツールを選んで `V` を離します。全て外すと登録解除です。他Modのブロックも同じ操作で追加できます。
-
-`V` を押したまま項目をクリックすると、マウスを動かしてもその項目が選ばれたままになります。
+**ブロック追加**は手に持ったブロックが対象です。指して離すだけで、ゲーム上の適正ツールで登録します。クリックするとダイヤルの横にツール5種（ツルハシ・シャベル・斧・クワ・ハサミ）の一覧が開くので、クリックするたびにその場で反映されます。全て外すと登録解除です。他Modのブロックも同じ操作で追加できます。
 
 ---
 

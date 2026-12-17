@@ -76,6 +76,24 @@ final class DialCheck {
 		context.waitTicks(10);
 		check(server.computeOnServer(s -> PlayerSettings.cubeBelow(player(s))), "a right click still changed dig below");
 
+		// A click applies at once and leaves the dial open: clicked twice, dig
+		// below goes off and on again, and letting go over it changes nothing more.
+		openDial(context);
+		point(context, DialScreen.Item.BELOW);
+		context.waitTicks(3);
+		context.getInput().pressMouse(LEFT);
+		context.waitTicks(10);
+		check(!server.computeOnServer(s -> PlayerSettings.cubeBelow(player(s))), "a click did not turn dig below off");
+		check(context.computeOnClient(minecraft -> BulkMineClient.currentScreen(minecraft) instanceof DialScreen),
+				"a click closed the dial");
+		context.getInput().pressMouse(LEFT);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> PlayerSettings.cubeBelow(player(s))), "a second click did not turn dig below on");
+		context.getInput().releaseKey(InputConstants.KEY_V);
+		context.waitFor(minecraft -> BulkMineClient.currentScreen(minecraft) == null, 100);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> PlayerSettings.cubeBelow(player(s))), "letting go after clicks changed dig below again");
+
 		// Add block: clicked, the tool list opens beside the ring with the
 		// game's own choice ticked (the axe, for planks); the shovel is added.
 		openDial(context);

@@ -91,6 +91,8 @@ public final class DialScreen extends Screen {
 	private int locked = -1;
 	/** The tools ticked in the side list, as a role mask; -1 until the list is opened. */
 	private int chosen = -1;
+	/** Something was clicked and applied already: letting V go then only closes. */
+	private boolean clickedAny;
 	private boolean done;
 
 	// Ring geometry, in GUI pixels, worked out again whenever the window changes size.
@@ -252,6 +254,9 @@ public final class DialScreen extends Screen {
 			if (row >= 0 && blockState() != null) {
 				lockAddBlock();
 				chosen ^= 1 << TOOLS[row].ordinal();
+				// Applied at once, so several blocks or settings can be set in one go.
+				clickedAny = true;
+				applyBlock();
 			}
 			return;
 		}
@@ -262,7 +267,10 @@ public final class DialScreen extends Screen {
 			if (ITEMS[sector] == Item.ADD_BLOCK) {
 				lockAddBlock();
 			} else {
-				locked = sector;
+				// Applied at once and the dial stays open for the next change.
+				locked = -1;
+				clickedAny = true;
+				applyItem(ITEMS[sector]);
 			}
 		}
 	}
@@ -316,16 +324,23 @@ public final class DialScreen extends Screen {
 		BulkMineClient.showScreen(Minecraft.getInstance(), null);
 	}
 
-	/** V was let go: do what the focused item says, then close. */
+	/**
+	 * V was let go: close, and do what the focused item says. Once something
+	 * was clicked, the clicks were the choice and only the tool list is settled.
+	 */
 	private void apply() {
 		int focus = focus();
 		close();
-		if (focus < 0) {
+		if (focus < 0 || clickedAny && ITEMS[focus] != Item.ADD_BLOCK) {
 			return;
 		}
+		applyItem(ITEMS[focus]);
+	}
+
+	private void applyItem(final Item item) {
 		ClientPlatform platform = ClientPlatform.get();
 		BulkMineConfig.Client client = ConfigManager.get().client;
-		switch (ITEMS[focus]) {
+		switch (item) {
 			case SIZE -> {
 				// The dial already shows the size; no action bar message as well.
 				BulkMineClient.quietNextState();

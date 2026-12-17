@@ -1,10 +1,10 @@
-- New settings dial: hold `V` to open it, point at a setting and let go to apply. Size, dig below, same kind only, sneaking only, status line, and add block. A tap of `V` still cycles the size, now as the key is let go.
+- New settings dial: hold `V` to open it, point at a setting and let go to apply, or click settings one after another to change several at once. Size, dig below, same kind only, sneaking only, status line, and add block. A tap of `V` still cycles the size, now as the key is let go.
 - Add block (operators): sets which tools bulk break the block in your hand, from the game's own choice of tools or picked from a list. Untick them all to take it off.
 - Every tool now has its own block list: pickaxe, shovel, axe, hoe and shears. Hoes dig moss and sculk; any tool can be listed on any block, and a tool listed on a log fells the tree.
 - New blocks by default: raw iron and copper blocks, coral blocks, glowstone, every colour of terracotta, pale moss, and farmland (shovel).
 - `/bulkmine block add` takes tool names as kinds and replaces the block's tools; `axe` now means the axe's list, not a custom log (use `log`). Kinds and roles can be separated by `|`, `,` or spaces.
 - The server setting `allowWhileSneaking` is gone: sneaking is now each player's choice ("Sneaking only" on the dial). Without it, sneaking makes no difference.
-- 設定ダイヤルを追加しました。`V` を長押しで開き、項目を指して離すと決定です。サイズ、下掘り、同種のみ、スニーク時のみ、画面表示、ブロック追加。短押しは従来どおりサイズの切り替えです（キーを離した時点で切り替わります）。
+- 設定ダイヤルを追加しました。`V` を長押しで開き、項目を指して離すと決定、クリックすると開いたまま続けて変更できます。サイズ、下掘り、同種のみ、スニーク時のみ、画面表示、ブロック追加。短押しは従来どおりサイズの切り替えです（キーを離した時点で切り替わります）。
 - ブロック追加（管理者）：手に持ったブロックを、どのツールで一括破壊するか登録します。ゲーム上の適正ツールで登録するか、一覧から選べます。全て外すと登録解除です。
 - ツルハシ・シャベル・斧・クワ・ハサミのツールごとに対象ブロックの一覧を持つようにしました。クワで苔やスカルクを掘れます。どのツールでもどのブロックにも登録でき、原木に登録したツールでは伐採します。
 - 既定の対象に、鉄・銅の原石ブロック、サンゴブロック、グロウストーン、全色のテラコッタ、ウロコケブロック、耕地（シャベル）を加えました。
